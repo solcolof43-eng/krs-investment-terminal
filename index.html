@@ -1,0 +1,2886 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Инвестиционный аналитический терминал КРС — ООО «ТАЧ ОЙЛ»</title>
+
+  <!-- Подключение шрифта Inter для деловой типографики и табличных цифр -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS для адаптивной верстки -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+          },
+          colors: {
+            navy: {
+              DEFAULT: '#1B365D',
+              dark: '#122440',
+              light: '#264B80'
+            },
+            slateblue: {
+              DEFAULT: '#4A6FA5',
+              soft: '#EBF1F8'
+            },
+            ambercopper: {
+              DEFAULT: '#C87A28',
+              dark: '#A8631B',
+              soft: '#FDF5EB'
+            },
+            emeraldteal: {
+              DEFAULT: '#2A7B76',
+              dark: '#1F5E5A',
+              soft: '#EAF6F5'
+            },
+            canvasbg: '#F4F7FA'
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Chart.js для интерактивной визуализации -->
+  <script
+    src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"
+    onerror="var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js';document.head.appendChild(s);"
+  ></script>
+
+  <!-- SheetJS (xlsx) для генерации многостраничных Excel-файлов (.xlsx) -->
+  <script
+    src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"
+    onerror="var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';document.head.appendChild(s);"
+  ></script>
+
+  <style>
+    /* Табличные моноширинные цифры для предотвращения смещения разрядов при расчетах */
+    .tab-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    body {
+      background-color: #F4F7FA;
+      color: #0F172A;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Кастомизация ползунков range в корпоративной палитре */
+    input[type="range"].touch-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(to right, #1B365D 0%, #1B365D var(--val-pct, 50%), #CBD5E1 var(--val-pct, 50%), #CBD5E1 100%);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].touch-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 2.5px solid #1B365D;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+
+    input[type="range"].touch-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      border-color: #C87A28;
+    }
+
+    input[type="range"].touch-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 2.5px solid #1B365D;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+      cursor: pointer;
+    }
+
+    /* Тонкие скроллбары для панелей и широких таблиц */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+
+    /* Скрытие стрелок в компактных числовых инпутах при сохранении ввода с клавиатуры */
+    input[type="number"].clean-num::-webkit-inner-spin-button,
+    input[type="number"].clean-num::-webkit-outer-spin-button {
+      opacity: 1;
+    }
+
+    /* Стили для режима печати отчета инвестора (@media print) */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm 12mm 14mm 12mm;
+      }
+
+      html, body {
+        background: #FFFFFF !important;
+        color: #0F172A !important;
+        font-size: 10pt;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      #print-report-overlay {
+        display: block !important;
+        position: static !important;
+        inset: auto !important;
+        background: #FFFFFF !important;
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+
+      #print-report-sheet {
+        box-shadow: none !important;
+        border: none !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      .print-avoid-break {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .print-page-break {
+        break-before: page;
+        page-break-before: always;
+      }
+
+      table {
+        border-collapse: collapse !important;
+        width: 100% !important;
+      }
+
+      th, td {
+        padding-top: 4px !important;
+        padding-bottom: 4px !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Всплывающее уведомление (вместо системного alert) -->
+  <div
+    id="toast-container"
+    class="no-print fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"
+    aria-live="polite"
+  ></div>
+
+  <!-- ВЕРХНИЙ STICKY HEADER -->
+  <header class="no-print sticky top-0 z-30 bg-navy text-white border-b border-navy-dark shadow-md">
+    <div class="max-w-[1640px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Логотип и бренд ООО «ТАЧ ОЙЛ» -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center shrink-0">
+          <!-- Фирменная векторная эмблема (вышка КРС + аналитический тренд) -->
+          <svg class="w-6 h-6 text-ambercopper" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 21L12 3l4 18" />
+            <path d="M5 21h14" />
+            <path d="M9.5 14h5" />
+            <path d="M10.5 9h3" />
+            <path d="M3 17l4-4 3 2 5-5" stroke="#5EEAD4" stroke-width="2" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold tracking-wider uppercase text-amber-300">ООО «ТАЧ ОЙЛ»</span>
+            <span class="hidden sm:inline-block text-[11px] text-slate-300 bg-white/10 px-2 py-0.5 rounded-full">Ноябрь 2026</span>
+          </div>
+          <h1 class="text-sm sm:text-base font-bold text-white truncate">Инвестиционный терминал проекта КРС</h1>
+        </div>
+      </div>
+
+      <!-- Редактируемое название сценария / клиента -->
+      <div class="flex-1 min-w-[220px] max-w-md">
+        <label for="scenario-title-input" class="sr-only">Название инвестиционного сценария</label>
+        <div class="relative flex items-center">
+          <svg class="w-4 h-4 text-slate-300 absolute left-3 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+          </svg>
+          <input
+            id="scenario-title-input"
+            type="text"
+            value="Инвестиционная оценка флота КРС — Заказчик «БНД»"
+            class="w-full bg-white/10 hover:bg-white/15 focus:bg-white focus:text-slate-900 text-white placeholder-slate-300 text-xs sm:text-sm font-medium rounded-lg pl-9 pr-3 py-1.5 border border-white/20 focus:border-ambercopper outline-none transition"
+            placeholder="Введите название сценария или клиента..."
+          />
+        </div>
+      </div>
+
+      <!-- Кнопки экспорта, печати отчета и сброса -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          id="btn-open-report"
+          type="button"
+          class="inline-flex items-center gap-1.5 bg-ambercopper hover:bg-ambercopper-dark text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg shadow-sm transition"
+          title="Открыть представительский отчет инвестора для печати или сохранения в PDF"
+        >
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>
+          </svg>
+          <span>Отчет / PDF</span>
+        </button>
+
+        <button
+          id="btn-export-xlsx"
+          type="button"
+          class="inline-flex items-center gap-1.5 bg-emeraldteal hover:bg-emeraldteal-dark text-white text-xs sm:text-sm font-semibold px-3 py-2 rounded-lg shadow-sm transition"
+          title="Скачать полную финансовую модель в Excel (.xlsx, 5 листов)"
+        >
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/>
+          </svg>
+          <span>Excel (.xlsx)</span>
+        </button>
+
+        <button
+          id="btn-export-csv"
+          type="button"
+          class="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-medium px-3 py-2 rounded-lg border border-white/20 transition"
+          title="Выгрузить текущие расчеты в CSV (UTF-8 для Excel)"
+        >
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span>CSV</span>
+        </button>
+
+        <button
+          id="btn-reset-defaults"
+          type="button"
+          class="inline-flex items-center gap-1 bg-white/10 hover:bg-white/20 text-slate-200 hover:text-white text-xs font-medium px-2.5 py-2 rounded-lg border border-white/15 transition"
+          title="Вернуть все параметры к базовому сценарию"
+        >
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+          </svg>
+          <span class="hidden xl:inline">Сброс</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ОСНОВНАЯ ДВУХПАНЕЛЬНАЯ РАБОЧАЯ ОБЛАСТЬ -->
+  <main id="app-workspace" class="no-print flex-1 max-w-[1640px] w-full mx-auto px-3 sm:px-5 py-4 lg:py-5">
+    <div class="flex flex-col lg:flex-row items-start gap-5">
+
+      <!-- ЛЕВАЯ КОЛОНКА: ПАНЕЛЬ УПРАВЛЕНИЯ ВСЕМИ ПАРАМЕТРАМИ МОДЕЛИ -->
+      <aside class="w-full lg:w-[410px] xl:w-[430px] shrink-0 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden lg:sticky lg:top-[72px]">
+        <!-- Заголовок панели управления -->
+        <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <svg class="w-4 h-4 text-navy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>
+            </svg>
+            <h2 class="text-sm font-bold text-navy">Параметры финансовой модели</h2>
+          </div>
+          <span id="active-preset-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slateblue-soft text-navy">
+            Базовый сценарий
+          </span>
+        </div>
+
+        <!-- Навигация по 4 блокам параметров -->
+        <div class="grid grid-cols-4 border-b border-slate-200 bg-slate-100/70 p-1 gap-1" role="tablist">
+          <button type="button" data-param-tab="scale" class="param-tab-btn rounded-lg py-2 px-1 text-[11px] sm:text-xs font-semibold bg-white text-navy shadow-sm transition flex flex-col items-center gap-0.5">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            <span>Масштаб</span>
+          </button>
+          <button type="button" data-param-tab="tariff" class="param-tab-btn rounded-lg py-2 px-1 text-[11px] sm:text-xs font-semibold text-slate-600 hover:text-navy transition flex flex-col items-center gap-0.5">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span>Тариф/КУВ</span>
+          </button>
+          <button type="button" data-param-tab="capex" class="param-tab-btn rounded-lg py-2 px-1 text-[11px] sm:text-xs font-semibold text-slate-600 hover:text-navy transition flex flex-col items-center gap-0.5">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+            <span>CAPEX (13)</span>
+          </button>
+          <button type="button" data-param-tab="opex" class="param-tab-btn rounded-lg py-2 px-1 text-[11px] sm:text-xs font-semibold text-slate-600 hover:text-navy transition flex flex-col items-center gap-0.5">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>Штат/OPEX</span>
+          </button>
+        </div>
+
+        <!-- Контейнер вкладок параметров -->
+        <div class="p-4 lg:max-h-[calc(100vh-190px)] lg:overflow-y-auto space-y-4">
+
+          <!-- СЕКЦИЯ А: МАСШТАБ, ГОРИЗОНТ И СТРАТЕГИЯ ВХОДА -->
+          <section id="param-panel-scale" class="space-y-4">
+            <!-- Число бригад КРС -->
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <label for="num-brigades" class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-navy"></span>
+                  Количество бригад КРС (N)
+                </label>
+                <div class="flex items-center gap-1">
+                  <input id="num-brigades" type="number" min="1" max="25" step="1" value="5" class="clean-num tab-nums w-16 text-right text-sm font-bold text-navy bg-white border border-slate-300 rounded-lg px-2 py-1 focus:border-navy outline-none" />
+                  <span class="text-xs text-slate-500 font-medium">бриг.</span>
+                </div>
+              </div>
+              <input id="rng-brigades" type="range" min="1" max="25" step="1" value="5" class="touch-slider" />
+              <div class="flex items-center justify-between gap-1 pt-0.5">
+                <span class="text-[11px] text-slate-500">Быстрый выбор:</span>
+                <div class="flex gap-1">
+                  <button type="button" data-quick-brigades="1" class="quick-brig-btn tab-nums px-2 py-0.5 text-xs font-semibold rounded-md border border-slate-200 bg-white hover:border-navy">1</button>
+                  <button type="button" data-quick-brigades="3" class="quick-brig-btn tab-nums px-2 py-0.5 text-xs font-semibold rounded-md border border-slate-200 bg-white hover:border-navy">3</button>
+                  <button type="button" data-quick-brigades="5" class="quick-brig-btn tab-nums px-2 py-0.5 text-xs font-semibold rounded-md border border-navy bg-navy text-white">5</button>
+                  <button type="button" data-quick-brigades="10" class="quick-brig-btn tab-nums px-2 py-0.5 text-xs font-semibold rounded-md border border-slate-200 bg-white hover:border-navy">10</button>
+                  <button type="button" data-quick-brigades="15" class="quick-brig-btn tab-nums px-2 py-0.5 text-xs font-semibold rounded-md border border-slate-200 bg-white hover:border-navy">15</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Горизонт планирования (T лет) -->
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-800">Горизонт расчета проекта (T)</span>
+                <span id="lbl-horizon-readout" class="tab-nums text-xs font-bold text-navy">5 лет</span>
+              </div>
+              <div class="grid grid-cols-5 gap-1.5">
+                <button type="button" data-horizon-btn="1" class="horizon-btn tab-nums py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-white text-slate-700 hover:border-navy transition">1 год</button>
+                <button type="button" data-horizon-btn="2" class="horizon-btn tab-nums py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-white text-slate-700 hover:border-navy transition">2 года</button>
+                <button type="button" data-horizon-btn="3" class="horizon-btn tab-nums py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-white text-slate-700 hover:border-navy transition">3 года</button>
+                <button type="button" data-horizon-btn="5" class="horizon-btn tab-nums py-1.5 text-xs font-semibold rounded-lg border border-navy bg-navy text-white transition">5 лет</button>
+                <button type="button" data-horizon-btn="7" class="horizon-btn tab-nums py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-white text-slate-700 hover:border-navy transition">7 лет</button>
+              </div>
+            </div>
+
+            <!-- Ценовые сценарии (пресеты ставок) -->
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-800">Ценовой сценарий ставки</span>
+                <span class="text-[11px] text-slate-500">с учетом НДС</span>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button type="button" data-scenario-preset="conservative" class="preset-rate-btn p-2 rounded-lg border border-slate-200 bg-white text-left hover:border-navy transition">
+                  <div class="text-[11px] font-bold text-slate-700">Консерватив.</div>
+                  <div class="tab-nums text-xs font-bold text-ambercopper">12 200 ₽/ч</div>
+                </button>
+                <button type="button" data-scenario-preset="base" class="preset-rate-btn p-2 rounded-lg border border-navy bg-navy text-white text-left transition">
+                  <div class="text-[11px] font-bold">Базовый</div>
+                  <div class="tab-nums text-xs font-bold text-amber-300">12 500 ₽/ч</div>
+                </button>
+                <button type="button" data-scenario-preset="optimistic" class="preset-rate-btn p-2 rounded-lg border border-slate-200 bg-white text-left hover:border-navy transition">
+                  <div class="text-[11px] font-bold text-slate-700">Оптимистич.</div>
+                  <div class="tab-nums text-xs font-bold text-emeraldteal">13 000 ₽/ч</div>
+                </button>
+              </div>
+            </div>
+
+            <!-- Стратегия выхода на рынок (Go-to-Market) -->
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2.5">
+              <div class="text-xs font-bold text-slate-800">Стратегия контрактования (Go-to-Market)</div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button type="button" data-gtm-mode="direct" class="gtm-btn py-2 px-2.5 rounded-lg border border-navy bg-navy text-white text-xs font-semibold text-center transition">
+                  Прямой тендер (0%)
+                </button>
+                <button type="button" data-gtm-mode="subcontract" class="gtm-btn py-2 px-2.5 rounded-lg border border-slate-200 bg-white text-slate-700 hover:border-navy text-xs font-semibold text-center transition">
+                  Субподряд (1-й год)
+                </button>
+              </div>
+              <div id="subcontract-discount-box" class="hidden pt-2 border-t border-slate-200 space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <label for="num-sub-disc" class="text-xs text-slate-600">Дисконт генподрядчика (1-й год)</label>
+                  <div class="flex items-center gap-1">
+                    <input id="num-sub-disc" type="number" min="0" max="15" step="0.5" value="8" class="clean-num tab-nums w-16 text-right text-xs font-bold text-ambercopper bg-white border border-slate-300 rounded-md px-1.5 py-0.5" />
+                    <span class="text-xs text-slate-500">%</span>
+                  </div>
+                </div>
+                <input id="rng-sub-disc" type="range" min="0" max="15" step="0.5" value="8" class="touch-slider" />
+                <p class="text-[11px] text-slate-500">Со 2-го года — переход на прямой контракт с полной ставкой.</p>
+              </div>
+            </div>
+
+            <!-- Отсрочка платежа и оборотный капитал -->
+            <div class="p-3.5 rounded-xl bg-ambercopper-soft/70 border border-amber-200/80 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label for="num-pay-delay" class="text-xs font-bold text-slate-800">Отсрочка платежа Заказчика</label>
+                <div class="flex items-center gap-1">
+                  <input id="num-pay-delay" type="number" min="0" max="6" step="0.5" value="2" class="clean-num tab-nums w-16 text-right text-xs font-bold text-ambercopper-dark bg-white border border-amber-300 rounded-lg px-2 py-1 outline-none" />
+                  <span class="text-xs text-slate-600">мес.</span>
+                </div>
+              </div>
+              <input id="rng-pay-delay" type="range" min="0" max="6" step="0.5" value="2" class="touch-slider" />
+              <div class="flex items-center justify-between text-[11px] text-slate-600 pt-0.5">
+                <span>Резерв оборотного капитала флота:</span>
+                <strong id="lbl-wc-sidebar" class="tab-nums text-ambercopper-dark">40,00 млн ₽</strong>
+              </div>
+            </div>
+          </section>
+
+          <!-- СЕКЦИЯ Б: ТАРИФ И ПРОИЗВОДСТВЕННАЯ ЗАГРУЗКА -->
+          <section id="param-panel-tariff" class="hidden space-y-4">
+            <!-- Коммерческая часовая ставка с НДС -->
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label for="num-rate-vat" class="text-xs font-bold text-slate-800">Часовая ставка (с НДС)</label>
+                <div class="flex items-center gap-1">
+                  <input id="num-rate-vat" type="number" min="8000" max="20000" step="100" value="12500" class="clean-num tab-nums w-24 text-right text-sm font-bold text-navy bg-white border border-slate-300 rounded-lg px-2 py-1 outline-none" />
+                  <span class="text-xs text-slate-500">₽/ч</span>
+                </div>
+              </div>
+              <input id="rng-rate-vat" type="range" min="8000" max="20000" step="100" value="12500" class="touch-slider" />
+              <div class="flex items-center justify-between text-[11px] text-slate-500">
+                <span>Ставка без НДС: <strong id="lbl-rate-net" class="tab-nums text-slate-700">10 246 ₽/ч</strong></span>
+                <span>Сутки: <strong id="lbl-daily-rev" class="tab-nums text-navy">275 000 ₽</strong></span>
+              </div>
+            </div>
+
+            <!-- Ставка НДС -->
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-800">Ставка НДС в контракте</span>
+                <span id="lbl-vat-current" class="tab-nums text-xs font-bold text-navy">22%</span>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button type="button" data-vat-btn="0" class="vat-btn tab-nums py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-white text-slate-700 hover:border-navy transition">0% (без НДС)</button>
+                <button type="button" data-vat-btn="20" class="vat-btn tab-nums py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-white text-slate-700 hover:border-navy transition">20%</button>
+                <button type="button" data-vat-btn="22" class="vat-btn tab-nums py-1.5 text-xs font-semibold rounded-lg border border-navy bg-navy text-white transition">22%</button>
+              </div>
+            </div>
+
+            <!-- Нормативная загрузка в сутки -->
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label for="num-hours-day" class="text-xs font-bold text-slate-800">Нормативная загрузка в сутки</label>
+                <div class="flex items-center gap-1">
+                  <input id="num-hours-day" type="number" min="12" max="24" step="0.5" value="22" class="clean-num tab-nums w-20 text-right text-sm font-bold text-navy bg-white border border-slate-300 rounded-lg px-2 py-1 outline-none" />
+                  <span class="text-xs text-slate-500">ч/сут</span>
+                </div>
+              </div>
+              <input id="rng-hours-day" type="range" min="12" max="24" step="0.5" value="22" class="touch-slider" />
+              <div class="flex items-center justify-between text-[11px] text-slate-500">
+                <span>Технологич. перерывы и ТО: <strong id="lbl-maint-hours" class="tab-nums">2,0 ч/сут</strong></span>
+                <span>В месяц (30 дн.): <strong id="lbl-month-hours" class="tab-nums text-slate-700">660 ч</strong></span>
+              </div>
+            </div>
+
+            <!-- Коэффициент использования времени (КУВ) -->
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label for="num-kuv" class="text-xs font-bold text-slate-800">Коэффициент использования времени (КУВ)</label>
+                <input id="num-kuv" type="number" min="0.70" max="0.98" step="0.01" value="0.92" class="clean-num tab-nums w-20 text-right text-sm font-bold text-navy bg-white border border-slate-300 rounded-lg px-2 py-1 outline-none" />
+              </div>
+              <input id="rng-kuv" type="range" min="0.70" max="0.98" step="0.01" value="0.92" class="touch-slider" />
+              <div class="flex items-center justify-between text-[11px] text-slate-500">
+                <span>Рабочих суток в году: <strong id="lbl-work-days" class="tab-nums text-navy">335,8 сут</strong></span>
+                <span>Эквивалент: <strong id="lbl-eff-months" class="tab-nums text-slate-700">11,19 мес.</strong></span>
+              </div>
+            </div>
+          </section>
+
+          <!-- СЕКЦИЯ В: ТЕХНИЧЕСКОЕ ОСНАЩЕНИЕ И КОНСТРУКТОР CAPEX (13 ПОЗИЦИЙ) -->
+          <section id="param-panel-capex" class="hidden space-y-3.5">
+            <!-- Позиция 1: Мобильный станок АПР-60/80 -->
+            <div class="p-3.5 rounded-xl bg-slateblue-soft/70 border border-blue-200 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label for="num-capex-rig" class="text-xs font-bold text-navy">1. Подъемный станок АПР-60/80 (60–80 т)</label>
+                <div class="flex items-center gap-1">
+                  <input id="num-capex-rig" type="number" min="10" max="30" step="0.5" value="16.5" class="clean-num tab-nums w-20 text-right text-sm font-bold text-navy bg-white border border-slate-300 rounded-lg px-2 py-1 outline-none" />
+                  <span class="text-xs text-slate-600">млн ₽</span>
+                </div>
+              </div>
+              <input id="rng-capex-rig" type="range" min="10" max="30" step="0.5" value="16.5" class="touch-slider" />
+              <div class="flex items-center justify-between pt-0.5">
+                <span class="text-[11px] text-slate-600">Заводские ориентиры:</span>
+                <div class="flex gap-1">
+                  <button type="button" data-rig-preset="13.0" class="rig-preset-btn tab-nums px-2 py-0.5 text-[11px] font-semibold rounded bg-white border border-slate-300 hover:border-navy">13,0 млн</button>
+                  <button type="button" data-rig-preset="16.5" class="rig-preset-btn tab-nums px-2 py-0.5 text-[11px] font-semibold rounded bg-navy text-white border border-navy">16,5 млн</button>
+                  <button type="button" data-rig-preset="20.0" class="rig-preset-btn tab-nums px-2 py-0.5 text-[11px] font-semibold rounded bg-white border border-slate-300 hover:border-navy">20,0 млн</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Позиции 2–13: Доукомплектование бригады -->
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs font-bold text-slate-800">Позиции 2–13: Доукомплектование 1 бригады</div>
+                  <div class="text-[11px] text-slate-500">Сумма поз. 2–13: <strong id="lbl-capex-extra-1" class="tab-nums text-ambercopper">0,00 млн ₽</strong></div>
+                </div>
+                <div class="flex gap-1">
+                  <button
+                    id="btn-fill-sample-capex"
+                    type="button"
+                    class="px-2 py-1 text-[11px] font-semibold rounded-md bg-ambercopper text-white hover:bg-ambercopper-dark transition"
+                    title="Подставить ориентировочную рыночную смету доукомплектования (+8,50 млн ₽)"
+                  >
+                    Пример сметы
+                  </button>
+                  <button
+                    id="btn-clear-extra-capex"
+                    type="button"
+                    class="px-2 py-1 text-[11px] font-semibold rounded-md bg-white border border-slate-300 text-slate-700 hover:border-navy transition"
+                    title="Обнулить стоимость позиций 2–13 (учет только станка АПР-60/80)"
+                  >
+                    Очистить
+                  </button>
+                </div>
+              </div>
+
+              <!-- Динамический список позиций 2..13 -->
+              <div id="capex-items-list" class="divide-y divide-slate-200/80 border-t border-slate-200 pt-1"></div>
+
+              <!-- Итоговый CAPEX по 1 и N бригадам -->
+              <div class="pt-2 border-t border-slate-300 flex items-center justify-between text-xs">
+                <span class="font-bold text-navy">Итого CAPEX (1 бриг. / флот):</span>
+                <span id="lbl-capex-summary-sidebar" class="tab-nums font-extrabold text-navy">16,50 / 82,50 млн ₽</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- СЕКЦИЯ Г: ПЕРСОНАЛ И ЕЖЕМЕСЯЧНЫЕ ЗАТРАТЫ (OPEX НА 1 БРИГАДУ) -->
+          <section id="param-panel-opex" class="hidden space-y-3.5">
+            <!-- Численность вахты и оплата труда -->
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <label for="num-workers" class="text-xs font-bold text-slate-800">Численность вахты (1 бригада)</label>
+                  <div class="flex items-center gap-1">
+                    <input id="num-workers" type="number" min="8" max="24" step="1" value="14" class="clean-num tab-nums w-16 text-right text-sm font-bold text-navy bg-white border border-slate-300 rounded-lg px-2 py-1 outline-none" />
+                    <span class="text-xs text-slate-500">чел.</span>
+                  </div>
+                </div>
+                <input id="rng-workers" type="range" min="8" max="24" step="1" value="14" class="touch-slider" />
+              </div>
+
+              <div class="pt-2 border-t border-slate-200">
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <label for="num-salary" class="text-xs font-bold text-slate-800">Средняя оплата труда 1 работника</label>
+                  <div class="flex items-center gap-1">
+                    <input id="num-salary" type="number" min="60" max="250" step="5" value="100" class="clean-num tab-nums w-20 text-right text-sm font-bold text-navy bg-white border border-slate-300 rounded-lg px-2 py-1 outline-none" />
+                    <span class="text-xs text-slate-500">тыс. ₽</span>
+                  </div>
+                </div>
+                <input id="rng-salary" type="range" min="60" max="250" step="5" value="100" class="touch-slider" />
+              </div>
+
+              <div class="flex items-center justify-between text-xs bg-white px-2.5 py-1.5 rounded-lg border border-slate-200">
+                <span class="text-slate-600">ФОТ 1 бригады в месяц:</span>
+                <strong id="lbl-fot-1" class="tab-nums text-navy">1,40 млн ₽/мес.</strong>
+              </div>
+            </div>
+
+            <!-- Привлеченная спецтехника -->
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <label for="num-opex-st" class="text-xs font-bold text-slate-800">Привлеченная спецтехника</label>
+                <div class="flex items-center gap-1">
+                  <input id="num-opex-st" type="number" min="0" max="3" step="0.05" value="1.00" class="clean-num tab-nums w-20 text-right text-xs font-bold text-navy bg-white border border-slate-300 rounded-lg px-2 py-1 outline-none" />
+                  <span class="text-xs text-slate-500">млн ₽</span>
+                </div>
+              </div>
+              <input id="rng-opex-st" type="range" min="0" max="3" step="0.05" value="1.00" class="touch-slider" />
+              <p class="text-[11px] text-slate-500">СИН-32 (2 чел.), АЦН (2 ед.), тягачи, автокран и площадка</p>
+            </div>
+
+            <!-- ГСМ -->
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <label for="num-opex-gsm" class="text-xs font-bold text-slate-800">Горюче-смазочные материалы (ГСМ)</label>
+                <div class="flex items-center gap-1">
+                  <input id="num-opex-gsm" type="number" min="0" max="2" step="0.05" value="0.50" class="clean-num tab-nums w-20 text-right text-xs font-bold text-navy bg-white border border-slate-300 rounded-lg px-2 py-1 outline-none" />
+                  <span class="text-xs text-slate-500">млн ₽</span>
+                </div>
+              </div>
+              <input id="rng-opex-gsm" type="range" min="0" max="2" step="0.05" value="0.50" class="touch-slider" />
+            </div>
+
+            <!-- Прочие прямые полевые расходы -->
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <label for="num-opex-other" class="text-xs font-bold text-slate-800">Прочие прямые полевые расходы</label>
+                <div class="flex items-center gap-1">
+                  <input id="num-opex-other" type="number" min="0" max="3" step="0.05" value="1.10" class="clean-num tab-nums w-20 text-right text-xs font-bold text-navy bg-white border border-slate-300 rounded-lg px-2 py-1 outline-none" />
+                  <span class="text-xs text-slate-500">млн ₽</span>
+                </div>
+              </div>
+              <input id="rng-opex-other" type="range" min="0" max="3" step="0.05" value="1.10" class="touch-slider" />
+              <p class="text-[11px] text-slate-500">Страховые взносы на ФОТ, ЗИП, текущий ремонт, расходники</p>
+            </div>
+
+            <!-- Управление (БПО), амортизация и налоги -->
+            <div class="p-3 rounded-xl bg-slateblue-soft/60 border border-blue-200/80 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <label for="num-admin-tax" class="text-xs font-bold text-navy">БПО, супервайзинг, амортизация и налоги</label>
+                <div class="flex items-center gap-1">
+                  <input id="num-admin-tax" type="number" min="0" max="3" step="0.05" value="1.30" class="clean-num tab-nums w-20 text-right text-xs font-bold text-navy bg-white border border-slate-300 rounded-lg px-2 py-1 outline-none" />
+                  <span class="text-xs text-slate-600">млн ₽</span>
+                </div>
+              </div>
+              <input id="rng-admin-tax" type="range" min="0" max="3" step="0.05" value="1.30" class="touch-slider" />
+            </div>
+
+            <!-- Сводка ежемесячных затрат 1 бригады -->
+            <div class="p-3 rounded-xl bg-navy text-white text-xs space-y-1">
+              <div class="flex justify-between">
+                <span class="text-slate-300">Прямой полевой OPEX (1 бриг.):</span>
+                <strong id="lbl-field-opex-1" class="tab-nums">4,00 млн ₽/мес.</strong>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-300">Полные затраты с БПО и налогами:</span>
+                <strong id="lbl-total-cost-1" class="tab-nums text-amber-300">5,30 млн ₽/мес.</strong>
+              </div>
+            </div>
+          </section>
+
+        </div>
+      </aside>
+
+      <!-- ПРАВАЯ ОСНОВНАЯ АНАЛИТИЧЕСКАЯ ПАНЕЛЬ -->
+      <div class="flex-1 min-w-0 w-full space-y-5">
+
+        <!-- ВЕРХНЯЯ ПАНЕЛЬ БЫСТРОГО МАСШТАБИРОВАНИЯ И СТАТУСА -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Флот:</span>
+            <div class="inline-flex rounded-xl bg-slate-100 p-1 gap-1">
+              <button type="button" data-quick-brigades="1" class="quick-brig-top tab-nums px-2.5 py-1 text-xs font-semibold rounded-lg transition">1 бриг.</button>
+              <button type="button" data-quick-brigades="3" class="quick-brig-top tab-nums px-2.5 py-1 text-xs font-semibold rounded-lg transition">3 бриг.</button>
+              <button type="button" data-quick-brigades="5" class="quick-brig-top tab-nums px-2.5 py-1 text-xs font-semibold rounded-lg transition">5 бриг.</button>
+              <button type="button" data-quick-brigades="10" class="quick-brig-top tab-nums px-2.5 py-1 text-xs font-semibold rounded-lg transition">10 бриг.</button>
+              <button type="button" data-quick-brigades="15" class="quick-brig-top tab-nums px-2.5 py-1 text-xs font-semibold rounded-lg transition">15 бриг.</button>
+            </div>
+            <span id="custom-brigade-pill" class="hidden tab-nums text-xs font-bold px-2.5 py-1 rounded-lg bg-navy text-white"></span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Период:</span>
+            <div class="inline-flex rounded-xl bg-slate-100 p-1 gap-1">
+              <button type="button" data-horizon-btn="1" class="horizon-top-btn tab-nums px-2.5 py-1 text-xs font-semibold rounded-lg transition">1 г.</button>
+              <button type="button" data-horizon-btn="2" class="horizon-top-btn tab-nums px-2.5 py-1 text-xs font-semibold rounded-lg transition">2 г.</button>
+              <button type="button" data-horizon-btn="3" class="horizon-top-btn tab-nums px-2.5 py-1 text-xs font-semibold rounded-lg transition">3 г.</button>
+              <button type="button" data-horizon-btn="5" class="horizon-top-btn tab-nums px-2.5 py-1 text-xs font-semibold rounded-lg transition">5 л.</button>
+              <button type="button" data-horizon-btn="7" class="horizon-top-btn tab-nums px-2.5 py-1 text-xs font-semibold rounded-lg transition">7 л.</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6 КАРТОЧЕК KPI (ОДНОВРЕМЕННЫЙ ВЫВОД НА ФЛОТ N БРИГАД И НА 1 БРИГАДУ) -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5">
+          <!-- KPI 1: CAPEX -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <p id="kpi-capex-title" class="text-xs font-semibold text-slate-500">Совокупный CAPEX (5 бригад)</p>
+                <p id="kpi-capex-val" class="tab-nums text-2xl font-extrabold text-navy mt-1">82,50 млн ₽</p>
+              </div>
+              <div class="w-9 h-9 rounded-xl bg-slateblue-soft text-navy flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+              </div>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs">
+              <span id="kpi-capex-sub1" class="tab-nums text-slate-600">1 бригада: <strong class="text-slate-800">16,50 млн ₽</strong></span>
+              <span id="kpi-capex-sub2" class="tab-nums text-ambercopper font-semibold">Обор. капитал: 40,0 млн</span>
+            </div>
+          </div>
+
+          <!-- KPI 2: Валовая выручка с НДС -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <p id="kpi-rev-title" class="text-xs font-semibold text-slate-500">Валовая выручка с НДС (за 5 лет)</p>
+                <p id="kpi-rev-val" class="tab-nums text-2xl font-extrabold text-navy mt-1">2 308,63 млн ₽</p>
+              </div>
+              <div class="w-9 h-9 rounded-xl bg-slateblue-soft text-slateblue flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              </div>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs">
+              <span id="kpi-rev-sub1" class="tab-nums text-slate-600">Флот/год: <strong class="text-slate-800">461,73 млн ₽</strong></span>
+              <span id="kpi-rev-sub2" class="tab-nums text-slate-500">1 бриг.: 8,25 млн/мес</span>
+            </div>
+          </div>
+
+          <!-- KPI 3: Полные затраты за период -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <p id="kpi-cost-title" class="text-xs font-semibold text-slate-500">Полные затраты OPEX+БПО (за 5 лет)</p>
+                <p id="kpi-cost-val" class="tab-nums text-2xl font-extrabold text-slate-800 mt-1">1 483,12 млн ₽</p>
+              </div>
+              <div class="w-9 h-9 rounded-xl bg-ambercopper-soft text-ambercopper flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+              </div>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs">
+              <span id="kpi-cost-sub1" class="tab-nums text-slate-600">Полевой 1 бр.: <strong class="text-slate-800">4,00 млн/мес</strong></span>
+              <span id="kpi-cost-sub2" class="tab-nums text-slate-500">Флот/мес: 26,50 млн</span>
+            </div>
+          </div>
+
+          <!-- KPI 4: Чистый денежный поток (ЧДП) -->
+          <div class="bg-white rounded-2xl border border-emerald-200/90 p-4 shadow-sm flex flex-col justify-between">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <p id="kpi-ncf-title" class="text-xs font-semibold text-slate-500">Чистый денежный поток (за 5 лет)</p>
+                <p id="kpi-ncf-val" class="tab-nums text-2xl font-extrabold text-emeraldteal mt-1">409,20 млн ₽</p>
+              </div>
+              <div class="w-9 h-9 rounded-xl bg-emeraldteal-soft text-emeraldteal flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+              </div>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs">
+              <span id="kpi-ncf-sub1" class="tab-nums text-slate-600">Флот/год: <strong class="text-emeraldteal">81,84 млн ₽</strong></span>
+              <span id="kpi-ncf-sub2" class="tab-nums text-slate-600">1 бриг./год: <strong class="text-slate-800">16,37 млн</strong></span>
+            </div>
+          </div>
+
+          <!-- KPI 5: Чистый эффект сверх CAPEX -->
+          <div class="bg-white rounded-2xl border border-emerald-200/90 p-4 shadow-sm flex flex-col justify-between">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <p id="kpi-neteff-title" class="text-xs font-semibold text-slate-500">Чистый эффект сверх CAPEX (5 лет)</p>
+                <p id="kpi-neteff-val" class="tab-nums text-2xl font-extrabold text-emeraldteal mt-1">+326,70 млн ₽</p>
+              </div>
+              <div class="w-9 h-9 rounded-xl bg-emeraldteal-soft text-emeraldteal flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              </div>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs">
+              <span id="kpi-neteff-sub1" class="tab-nums text-slate-600">1 бригада: <strong class="text-slate-800">+65,34 млн ₽</strong></span>
+              <span id="kpi-margin-badge" class="tab-nums px-2 py-0.5 rounded-full bg-emeraldteal-soft text-emeraldteal font-bold">Маржа 17,7%</span>
+            </div>
+          </div>
+
+          <!-- KPI 6: Окупаемость, ROI и выработка -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <p class="text-xs font-semibold text-slate-500">Срок окупаемости и ROI</p>
+                <p id="kpi-payback-val" class="tab-nums text-2xl font-extrabold text-navy mt-1">12,1 мес.</p>
+              </div>
+              <div class="w-9 h-9 rounded-xl bg-ambercopper-soft text-ambercopper flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              </div>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs">
+              <span id="kpi-roi-sub" class="tab-nums text-emeraldteal font-bold">ROI: 99,2%/год</span>
+              <span id="kpi-worker-prod" class="tab-nums text-slate-600" title="Сравнение с выработкой в эксплуатационном бурении (14 737 ₽/чел./сут)">19 643 ₽/чел. (+33,3%)</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- БЛОК ВИЗУАЛИЗАЦИИ CHART.JS (4 ПЕРЕКЛЮЧАЕМЫЕ ВКЛАДКИ) -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <h3 id="chart-section-title" class="text-base font-bold text-navy">Сравнение масштаба: 1 бригада vs Флот 5 бригад</h3>
+              <p id="chart-section-subtitle" class="text-xs text-slate-500 mt-0.5">Сопоставление капитальных затрат, годового оборота и чистого эффекта за выбранный горизонт</p>
+            </div>
+
+            <!-- Переключатель 4 режимов графика -->
+            <div class="flex flex-wrap gap-1.5 bg-slate-100 p-1 rounded-xl">
+              <button type="button" data-chart-tab="compare" class="chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-navy text-white shadow-sm transition">
+                1 vs N бригад
+              </button>
+              <button type="button" data-chart-tab="cashflow" class="chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-navy transition">
+                Окупаемость (CF)
+              </button>
+              <button type="button" data-chart-tab="monthly" class="chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-navy transition">
+                Структура в месяц
+              </button>
+              <button type="button" data-chart-tab="matrix" class="chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-navy transition">
+                Матрица 1–15+ бриг.
+              </button>
+            </div>
+          </div>
+
+          <!-- Дополнительный переключатель для вкладки 3 (на 1 бригаду / на весь флот) -->
+          <div id="monthly-scope-bar" class="hidden flex items-center justify-end gap-2">
+            <span class="text-xs text-slate-500">Масштаб отображения статей:</span>
+            <div class="inline-flex bg-slate-100 p-0.5 rounded-lg">
+              <button type="button" data-monthly-scope="one" class="monthly-scope-btn px-2.5 py-1 text-xs font-semibold rounded-md bg-white text-navy shadow-sm">На 1 бригаду</button>
+              <button type="button" data-monthly-scope="fleet" class="monthly-scope-btn px-2.5 py-1 text-xs font-semibold rounded-md text-slate-600">На весь флот</button>
+            </div>
+          </div>
+
+          <!-- Холст графика -->
+          <div class="relative w-full h-[350px] sm:h-[380px]">
+            <canvas id="main-analytics-chart"></canvas>
+          </div>
+        </section>
+
+        <!-- ДЕТАЛЬНЫЕ АНАЛИТИЧЕСКИЕ ТАБЛИЦЫ (С ВКЛАДКАМИ ДЛЯ УДОБСТВА) -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-4 sm:px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-table-tab="pnl" class="table-tab-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-navy text-white transition">
+                P&amp;L: 1 бригада vs Флот
+              </button>
+              <button type="button" data-table-tab="cf" class="table-tab-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-navy bg-white border border-slate-200 transition">
+                Cash Flow по годам
+              </button>
+              <button type="button" data-table-tab="capex" class="table-tab-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-navy bg-white border border-slate-200 transition">
+                Спецификация CAPEX (13 поз.)
+              </button>
+              <button type="button" data-table-tab="scale" class="table-tab-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-navy bg-white border border-slate-200 transition">
+                Матрица 1–15 бригад
+              </button>
+            </div>
+            <span class="text-xs text-slate-500">Все показатели пересчитываются в реальном времени</span>
+          </div>
+
+          <!-- Таблица 1: Сравнительная экономика 1 бригада vs Флот N бригад -->
+          <div id="table-view-pnl" class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-100/80 text-slate-700 border-b border-slate-200">
+                  <th class="py-3 px-4 font-bold">Статья доходов и расходов</th>
+                  <th class="py-3 px-3 font-bold text-right">1 бриг. / мес.</th>
+                  <th class="py-3 px-3 font-bold text-right">1 бриг. / год</th>
+                  <th id="th-fleet-mo" class="py-3 px-3 font-bold text-right text-navy">Флот (5) / мес.</th>
+                  <th id="th-fleet-yr" class="py-3 px-3 font-bold text-right text-navy">Флот (5) / год</th>
+                  <th id="th-fleet-period" class="py-3 px-4 font-bold text-right bg-slateblue-soft/60 text-navy">Флот (5) / за 5 лет</th>
+                  <th class="py-3 px-3 font-bold text-right">% к выр.</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-pnl" class="divide-y divide-slate-100 tab-nums"></tbody>
+            </table>
+          </div>
+
+          <!-- Таблица 2: Погодовой план денежных потоков флота -->
+          <div id="table-view-cf" class="hidden overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-100/80 text-slate-700 border-b border-slate-200">
+                  <th class="py-3 px-4 font-bold">Период</th>
+                  <th class="py-3 px-3 font-bold text-right">Ставка с НДС</th>
+                  <th class="py-3 px-3 font-bold text-right">Выручка с НДС</th>
+                  <th class="py-3 px-3 font-bold text-right">Выручка без НДС</th>
+                  <th class="py-3 px-3 font-bold text-right">Полевой OPEX</th>
+                  <th class="py-3 px-3 font-bold text-right">БПО и налоги</th>
+                  <th class="py-3 px-3 font-bold text-right text-emeraldteal">Годовой ЧДП</th>
+                  <th class="py-3 px-4 font-bold text-right text-navy">Накопленный ЧДП</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-cf" class="divide-y divide-slate-100 tab-nums"></tbody>
+            </table>
+          </div>
+
+          <!-- Таблица 3: Спецификация CAPEX (13 позиций) -->
+          <div id="table-view-capex" class="hidden overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-100/80 text-slate-700 border-b border-slate-200">
+                  <th class="py-3 px-4 font-bold w-12">№</th>
+                  <th class="py-3 px-3 font-bold">Наименование оборудования и техники</th>
+                  <th class="py-3 px-3 font-bold">Комплектация на 1 бриг.</th>
+                  <th class="py-3 px-3 font-bold text-right">CAPEX (1 бриг.)</th>
+                  <th id="th-capex-fleet" class="py-3 px-4 font-bold text-right text-navy">CAPEX флота (5 бриг.)</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-capex-spec" class="divide-y divide-slate-100 tab-nums"></tbody>
+            </table>
+          </div>
+
+          <!-- Таблица 4: Матрица масштабирования флота 1–15+ бригад -->
+          <div id="table-view-scale" class="hidden overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-100/80 text-slate-700 border-b border-slate-200">
+                  <th class="py-3 px-4 font-bold">Масштаб флота</th>
+                  <th class="py-3 px-3 font-bold text-right">Вахтовый штат</th>
+                  <th class="py-3 px-3 font-bold text-right">Совокупный CAPEX</th>
+                  <th class="py-3 px-3 font-bold text-right">Выручка / год</th>
+                  <th class="py-3 px-3 font-bold text-right text-emeraldteal">ЧДП / год</th>
+                  <th id="th-matrix-ncf-t" class="py-3 px-3 font-bold text-right">ЧДП за 5 лет</th>
+                  <th id="th-matrix-eff-t" class="py-3 px-4 font-bold text-right bg-emeraldteal-soft/70 text-emeraldteal">Чистый эффект (5 лет)</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-scale-matrix" class="divide-y divide-slate-100 tab-nums"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- НИЖНИЙ КОРПОРАТИВНЫЙ КОЛОНТИТУЛ ПРИЛОЖЕНИЯ -->
+        <footer class="bg-white rounded-2xl border border-slate-200 px-5 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+          <div class="font-semibold text-navy">ООО «Тач Ойл» — Нефтесервисный и инвестиционный консалтинг</div>
+          <div>www.touchoil-consult.com &nbsp;|&nbsp; office@touchoil-consult.com &nbsp;|&nbsp; Заказчик «БНД» &nbsp;|&nbsp; Ноябрь 2026 г.</div>
+        </footer>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- МОДАЛЬНОЕ ОКНО / РЕЖИМ ПРЕДПРОСМОТРА И ПЕЧАТИ ОТЧЕТА ИНВЕСТОРА -->
+  <div
+    id="print-report-overlay"
+    class="hidden fixed inset-0 z-40 bg-slate-900/70 backdrop-blur-sm overflow-y-auto p-3 sm:p-6"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="report-doc-heading"
+  >
+    <!-- Панель управления предпросмотром (скрывается на печати) -->
+    <div class="no-print max-w-[960px] mx-auto mb-3 bg-navy text-white rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+      <div class="flex items-center gap-2">
+        <svg class="w-5 h-5 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
+        </svg>
+        <span class="text-sm font-bold">Предпросмотр инвестиционного отчета ООО «ТАЧ ОЙЛ» (формат A4 / PDF)</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button
+          id="btn-trigger-print"
+          type="button"
+          class="inline-flex items-center gap-1.5 bg-ambercopper hover:bg-ambercopper-dark text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-lg shadow transition"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>
+          </svg>
+          <span>Печать / Сохранить PDF</span>
+        </button>
+        <button
+          id="btn-report-xlsx"
+          type="button"
+          class="inline-flex items-center gap-1.5 bg-emeraldteal hover:bg-emeraldteal-dark text-white text-xs sm:text-sm font-semibold px-3 py-2 rounded-lg transition"
+        >
+          <span>Скачать Excel</span>
+        </button>
+        <button
+          id="btn-close-report"
+          type="button"
+          class="inline-flex items-center gap-1 bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-medium px-3 py-2 rounded-lg transition"
+        >
+          <span>Закрыть</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Лист отчета инвестора (используется и для предпросмотра, и для @media print) -->
+    <article
+      id="print-report-sheet"
+      class="max-w-[960px] mx-auto bg-white text-slate-900 rounded-2xl shadow-2xl border border-slate-200 p-6 sm:p-10 space-y-6"
+    >
+      <!-- Фирменная шапка отчета -->
+      <div class="border-b-2 border-navy pb-4 flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-extrabold tracking-widest uppercase text-ambercopper">ООО «ТАЧ ОЙЛ»</span>
+            <span class="text-xs text-slate-400">|</span>
+            <span class="text-xs font-semibold text-slate-500">КОНФИДЕНЦИАЛЬНО</span>
+          </div>
+          <h2 id="report-doc-heading" class="text-xl sm:text-2xl font-extrabold text-navy mt-1">
+            ИНВЕСТИЦИОННЫЙ МЕМОРАНДУМ — РАСЧЕТНЫЙ ЛИСТ ПРОЕКТА КРС
+          </h2>
+          <p id="report-scenario-name" class="text-sm font-semibold text-slateblue mt-0.5">
+            Инвестиционная оценка флота КРС — Заказчик «БНД»
+          </p>
+        </div>
+        <div class="text-right text-xs text-slate-600 space-y-0.5">
+          <div class="font-bold text-navy">Дата формирования: <span id="report-date-str">Ноябрь 2026 г.</span></div>
+          <div>www.touchoil-consult.com</div>
+          <div>office@touchoil-consult.com</div>
+        </div>
+      </div>
+
+      <!-- 1. Паспорт параметров сценария -->
+      <section class="print-avoid-break space-y-2">
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-navy border-l-4 border-ambercopper pl-2.5">
+          1. Входные параметры инвестиционного сценария
+        </h3>
+        <div id="report-assumptions-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs bg-slate-50 p-3.5 rounded-xl border border-slate-200 tab-nums"></div>
+      </section>
+
+      <!-- 2. Ключевые инвестиционные показатели (KPI) -->
+      <section class="print-avoid-break space-y-2">
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-navy border-l-4 border-emeraldteal pl-2.5">
+          2. Резюме ключевых финансовых показателей (1 бригада и выбранный флот)
+        </h3>
+        <div id="report-kpi-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 tab-nums"></div>
+      </section>
+
+      <!-- 3. Графическая аналитика текущего среза -->
+      <section class="print-avoid-break space-y-2">
+        <h3 id="report-chart-heading" class="text-xs font-extrabold uppercase tracking-wider text-navy border-l-4 border-slateblue pl-2.5">
+          3. Графическая визуализация финансовых показателей
+        </h3>
+        <div class="border border-slate-200 rounded-xl p-3 bg-white">
+          <img id="report-chart-img" alt="График финансовой модели КРС" class="w-full max-h-[290px] object-contain mx-auto" />
+        </div>
+      </section>
+
+      <!-- 4. Сравнительная таблица P&L (1 бригада vs Флот N бригад) -->
+      <section class="print-avoid-break space-y-2">
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-navy border-l-4 border-navy pl-2.5">
+          4. Сравнительная финансовая модель (P&amp;L): 1 бригада vs Выбранный флот
+        </h3>
+        <table class="w-full text-left border-collapse text-xs border border-slate-200 tab-nums">
+          <thead id="report-pnl-thead" class="bg-slate-100 text-slate-800"></thead>
+          <tbody id="report-pnl-tbody" class="divide-y divide-slate-200"></tbody>
+        </table>
+      </section>
+
+      <!-- 5. Погодовой план денежных потоков и окупаемости -->
+      <section class="print-avoid-break space-y-2">
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-navy border-l-4 border-emeraldteal pl-2.5">
+          5. Погодовой график денежных потоков и окупаемости флота (Cash Flow)
+        </h3>
+        <table class="w-full text-left border-collapse text-xs border border-slate-200 tab-nums">
+          <thead class="bg-slate-100 text-slate-800">
+            <tr>
+              <th class="p-2 border-b border-slate-200">Период</th>
+              <th class="p-2 border-b border-slate-200 text-right">Ставка с НДС</th>
+              <th class="p-2 border-b border-slate-200 text-right">Выручка с НДС</th>
+              <th class="p-2 border-b border-slate-200 text-right">Выручка без НДС</th>
+              <th class="p-2 border-b border-slate-200 text-right">Полевой OPEX</th>
+              <th class="p-2 border-b border-slate-200 text-right">БПО и налоги</th>
+              <th class="p-2 border-b border-slate-200 text-right">Годовой ЧДП</th>
+              <th class="p-2 border-b border-slate-200 text-right">Накопленный ЧДП</th>
+            </tr>
+          </thead>
+          <tbody id="report-cf-tbody" class="divide-y divide-slate-200"></tbody>
+        </table>
+      </section>
+
+      <!-- 6. Спецификация CAPEX на 1 и N бригад -->
+      <section class="print-avoid-break space-y-2">
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-navy border-l-4 border-ambercopper pl-2.5">
+          6. Технологическая спецификация и бюджет CAPEX (13 позиций комплекта бригады)
+        </h3>
+        <table class="w-full text-left border-collapse text-xs border border-slate-200 tab-nums">
+          <thead class="bg-slate-100 text-slate-800">
+            <tr>
+              <th class="p-2 border-b border-slate-200 w-8">№</th>
+              <th class="p-2 border-b border-slate-200">Оборудование / техника</th>
+              <th class="p-2 border-b border-slate-200">Кол-во на 1 бриг.</th>
+              <th class="p-2 border-b border-slate-200 text-right">CAPEX 1 бриг.</th>
+              <th id="report-capex-fleet-th" class="p-2 border-b border-slate-200 text-right">CAPEX флота</th>
+            </tr>
+          </thead>
+          <tbody id="report-capex-tbody" class="divide-y divide-slate-200"></tbody>
+        </table>
+      </section>
+
+      <!-- Нижний колонтитул печатного меморандума -->
+      <div class="pt-4 border-t border-slate-300 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+        <div><strong>ООО «Тач Ойл»</strong> — Консалтинг в сфере нефтегазового сервиса и инвестиций</div>
+        <div>www.touchoil-consult.com &nbsp;|&nbsp; office@touchoil-consult.com &nbsp;|&nbsp; Ноябрь 2026 г.</div>
+      </div>
+    </article>
+  </div>
+
+  <!-- ОСНОВНОЙ JAVASCRIPT: МАТЕМАТИЧЕСКОЕ ЯДРО, СИНХРОНИЗАЦИЯ UI, ГРАФИКИ И ЭКСПОРТ -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================================
+       * 1. БАЗОВАЯ КОНФИГУРАЦИЯ И СПЕЦИФИКАЦИЯ 13 ПОЗИЦИЙ ОБОРУДОВАНИЯ КРС
+       * ========================================================================= */
+      const DRILLING_BENCHMARK_RUB_DAY = 14737; // Эталон суточной выработки в бурении (38 чел., 560 тыс. ₽/сут)
+
+      // Позиции 2–13 комплекта бригады КРС (по умолчанию costMln = 0.00 для точного соответствия базовому CAPEX станка 16.50 млн ₽)
+      const INITIAL_EQUIP_ITEMS = [
+        { id: 2, name: 'Вагон-дома (мастерская+кухня, сушилка+инструменталка, спальни+душ)', qty: 3, unit: 'шт.', costMln: 0.00, sampleMln: 2.40 },
+        { id: 3, name: 'Емкость технологическая блочная (ЕТБ) на 3-осном прицепе-шасси (V=25 м³)', qty: 1, unit: 'шт.', costMln: 0.00, sampleMln: 1.20 },
+        { id: 4, name: 'Емкость технологическая дополнительная (V=25 м³)', qty: 1, unit: 'шт.', costMln: 0.00, sampleMln: 0.65 },
+        { id: 5, name: 'Приёмный мост', qty: 1, unit: 'компл.', costMln: 0.00, sampleMln: 0.45 },
+        { id: 6, name: 'Труба НКТ (группа прочности «Е»)', qty: 2000, unit: 'м', costMln: 0.00, sampleMln: 1.60 },
+        { id: 7, name: 'Ключ гидравлический ГКШ-1200', qty: 1, unit: 'ед.', costMln: 0.00, sampleMln: 0.65 },
+        { id: 8, name: 'Спайдер СПК-50', qty: 1, unit: 'ед.', costMln: 0.00, sampleMln: 0.35 },
+        { id: 9, name: 'Вертлюг промывочный ВП-50', qty: 1, unit: 'ед.', costMln: 0.00, sampleMln: 0.30 },
+        { id: 10, name: 'Элеватор ЭТА-60 5Н', qty: 2, unit: 'шт.', costMln: 0.00, sampleMln: 0.20 },
+        { id: 11, name: 'Элеваторы ЭХЛ (Ø 60, 73, 89 мм)', qty: 1, unit: 'компл.', costMln: 0.00, sampleMln: 0.25 },
+        { id: 12, name: 'Вспомогательный инструмент (ключи, патрубки и др.)', qty: 1, unit: 'компл.', costMln: 0.00, sampleMln: 0.25 },
+        { id: 13, name: 'Кабеленамотчик КНБ-1', qty: 1, unit: 'ед.', costMln: 0.00, sampleMln: 0.20 }
+      ];
+
+      const DEFAULT_STATE = {
+        scenarioTitle: 'Инвестиционная оценка флота КРС — Заказчик «БНД»',
+        brigades: 5,
+        horizonYears: 5,
+        gtmMode: 'direct',       // 'direct' | 'subcontract'
+        subDiscountPct: 8.0,     // % дисконта генподрядчика в 1-й год при gtmMode === 'subcontract'
+        paymentDelayMonths: 2.0, // мес. отсрочки платежа для расчета оборотного капитала
+        rateVat: 12500,          // ₽/ч с НДС
+        vatPct: 22,              // % НДС (0, 20, 22)
+        hoursDay: 22.0,          // ч/сут
+        kuv: 0.92,               // КУВ
+        capexRig: 16.50,         // млн ₽ за станок АПР-60/80
+        equipItems: JSON.parse(JSON.stringify(INITIAL_EQUIP_ITEMS)),
+        workers: 14,             // чел. в вахте 1 бригады
+        salaryK: 100,            // тыс. ₽/мес. на 1 работника
+        opexSt: 1.00,            // млн ₽/мес. спецтехника
+        opexGsm: 0.50,           // млн ₽/мес. ГСМ
+        opexOther: 1.10,         // млн ₽/мес. прочие полевые расходы
+        adminTax: 1.30,          // млн ₽/мес. БПО, супервайзинг, амортизация и налоги
+        // Навигационное состояние интерфейса
+        activeParamTab: 'scale',
+        activeChartTab: 'compare',
+        monthlyScope: 'one',     // 'one' | 'fleet'
+        activeTableTab: 'pnl'
+      };
+
+      let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      let chartInstance = null;
+      let latestModel = null;
+
+      /* =========================================================================
+       * 2. ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ФОРМАТИРОВАНИЯ И УВЕДОМЛЕНИЙ
+       * ========================================================================= */
+      const fmtNum = (val, digits = 2) =>
+        new Intl.NumberFormat('ru-RU', {
+          minimumFractionDigits: digits,
+          maximumFractionDigits: digits
+        }).format(Number.isFinite(val) ? val : 0);
+
+      const fmtInt = (val) =>
+        new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 }).format(Math.round(val || 0));
+
+      const fmtMln = (val, digits = 2) => `${fmtNum(val, digits)} млн ₽`;
+
+      const fmtSignedMln = (val, digits = 2) =>
+        `${val > 0 ? '+' : ''}${fmtNum(val, digits)} млн ₽`;
+
+      const fmtPct = (val, digits = 1) => `${fmtNum(val, digits)}%`;
+
+      function yearWord(n) {
+        if (n === 1) return '1 год';
+        if (n >= 2 && n <= 4) return `${n} года`;
+        return `${n} лет`;
+      }
+
+      function showToast(message, tone = 'navy') {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const bgClass =
+          tone === 'emerald' ? 'bg-emeraldteal' : tone === 'amber' ? 'bg-ambercopper' : 'bg-navy';
+        const el = document.createElement('div');
+        el.className = `${bgClass} text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-lg border border-white/15 pointer-events-auto transition-opacity duration-300`;
+        el.textContent = message;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          setTimeout(() => el.remove(), 320);
+        }, 2800);
+      }
+
+      function syncRangeProgress(rangeEl) {
+        if (!rangeEl) return;
+        const min = parseFloat(rangeEl.min || '0');
+        const max = parseFloat(rangeEl.max || '100');
+        const val = parseFloat(rangeEl.value || '0');
+        const pct = max > min ? ((val - min) / (max - min)) * 100 : 0;
+        rangeEl.style.setProperty('--val-pct', `${Math.max(0, Math.min(100, pct))}%`);
+      }
+
+      /* =========================================================================
+       * 3. ЕДИНОЕ МАТЕМАТИЧЕСКОЕ ЯДРО МОДЕЛИ КРС
+       * ========================================================================= */
+      function computeModel(s) {
+        const N = Math.max(1, Math.round(s.brigades));
+        const T = Math.max(1, Math.round(s.horizonYears));
+        const daysMonth = 30;
+        const workDaysYear = 365 * s.kuv;
+        const effMonthsYear = workDaysYear / daysMonth;
+        const vatDivisor = 1 + s.vatPct / 100;
+
+        // Капитальные затраты (CAPEX)
+        const capexExtra1 = s.equipItems.reduce((acc, it) => acc + (parseFloat(it.costMln) || 0), 0);
+        const capex1 = s.capexRig + capexExtra1;
+        const capexN = capex1 * N;
+
+        // Стационарные (обычный год без субподрядного дисконта) показатели 1 бригады в сутки и месяц (30 дн.)
+        const rateNetSteady = s.rateVat / vatDivisor;
+        const dailyRevVat1 = (s.rateVat * s.hoursDay) / 1e6;
+        const moRevVat1 = dailyRevVat1 * daysMonth;
+        const moRevNet1 = moRevVat1 / vatDivisor;
+        const moVat1 = moRevVat1 - moRevNet1;
+
+        const moFot1 = (s.workers * s.salaryK) / 1000;
+        const moFieldOpex1 = moFot1 + s.opexSt + s.opexGsm + s.opexOther;
+        const moTotalCost1 = moFieldOpex1 + s.adminTax;
+        const moOpSurplus1 = moRevNet1 - moFieldOpex1;
+        const moNcf1 = moOpSurplus1 - s.adminTax;
+
+        const netMarginPct = moRevVat1 > 0 ? (moNcf1 / moRevVat1) * 100 : 0;
+        const netMarginNoVatPct = moRevNet1 > 0 ? (moNcf1 / moRevNet1) * 100 : 0;
+
+        const prodWorkerDayRub = s.workers > 0 ? (dailyRevVat1 * 1e6) / s.workers : 0;
+        const prodVsDrillingPct = ((prodWorkerDayRub - DRILLING_BENCHMARK_RUB_DAY) / DRILLING_BENCHMARK_RUB_DAY) * 100;
+
+        // Стационарные годовые статьи затрат 1 бригады (с учетом КУВ)
+        const yrFot1 = moFot1 * effMonthsYear;
+        const yrSt1 = s.opexSt * effMonthsYear;
+        const yrGsm1 = s.opexGsm * effMonthsYear;
+        const yrOther1 = s.opexOther * effMonthsYear;
+        const yrFieldOpex1 = moFieldOpex1 * effMonthsYear;
+        const yrAdminTax1 = s.adminTax * effMonthsYear;
+        const yrTotalCost1 = yrFieldOpex1 + yrAdminTax1;
+
+        // Стационарные годовые доходы 1 бригады
+        const yrRevVat1Steady = dailyRevVat1 * workDaysYear;
+        const yrRevNet1Steady = yrRevVat1Steady / vatDivisor;
+        const yrVat1Steady = yrRevVat1Steady - yrRevNet1Steady;
+        const yrOpSurplus1Steady = yrRevNet1Steady - yrFieldOpex1;
+        const yrNcf1Steady = yrRevNet1Steady - yrTotalCost1;
+
+        // Функция расчета конкретного года y (учитывает возможный дисконт субподряда в 1-й год)
+        function calcYearForOneBrigade(y) {
+          const isSubYear1 = y === 1 && s.gtmMode === 'subcontract' && s.subDiscountPct > 0;
+          const discFactor = isSubYear1 ? 1 - s.subDiscountPct / 100 : 1;
+          const rateVatY = s.rateVat * discFactor;
+          const dailyRevVatY = (rateVatY * s.hoursDay) / 1e6;
+          const yrRevVatY = dailyRevVatY * workDaysYear;
+          const yrRevNetY = yrRevVatY / vatDivisor;
+          const yrVatY = yrRevVatY - yrRevNetY;
+          const yrOpSurplusY = yrRevNetY - yrFieldOpex1;
+          const yrNcfY = yrRevNetY - yrTotalCost1;
+          return {
+            year: y,
+            isSubYear1,
+            rateVatY,
+            yrRevVat1: yrRevVatY,
+            yrRevNet1: yrRevNetY,
+            yrVat1: yrVatY,
+            yrFieldOpex1,
+            yrAdminTax1,
+            yrTotalCost1,
+            yrOpSurplus1: yrOpSurplusY,
+            yrNcf1: yrNcfY
+          };
+        }
+
+        // Погодовой массив от Года 1 до Года T
+        const yearlyRows = [];
+        let cumNcfN = -capexN;
+        let cumRef15N = -capexN;
+        let cumRef20N = -capexN;
+
+        let periodRevVat1 = 0;
+        let periodRevNet1 = 0;
+        let periodVat1 = 0;
+        let periodFot1 = 0;
+        let periodSt1 = 0;
+        let periodGsm1 = 0;
+        let periodOther1 = 0;
+        let periodFieldOpex1 = 0;
+        let periodAdminTax1 = 0;
+        let periodTotalCost1 = 0;
+        let periodOpSurplus1 = 0;
+        let periodNcf1 = 0;
+
+        for (let y = 1; y <= T; y++) {
+          const y1 = calcYearForOneBrigade(y);
+          periodRevVat1 += y1.yrRevVat1;
+          periodRevNet1 += y1.yrRevNet1;
+          periodVat1 += y1.yrVat1;
+          periodFot1 += yrFot1;
+          periodSt1 += yrSt1;
+          periodGsm1 += yrGsm1;
+          periodOther1 += yrOther1;
+          periodFieldOpex1 += yrFieldOpex1;
+          periodAdminTax1 += yrAdminTax1;
+          periodTotalCost1 += yrTotalCost1;
+          periodOpSurplus1 += y1.yrOpSurplus1;
+          periodNcf1 += y1.yrNcf1;
+
+          const yrRevVatN = y1.yrRevVat1 * N;
+          const yrRevNetN = y1.yrRevNet1 * N;
+          const yrFieldOpexN = yrFieldOpex1 * N;
+          const yrAdminTaxN = yrAdminTax1 * N;
+          const yrTotalCostN = yrTotalCost1 * N;
+          const yrNcfN = y1.yrNcf1 * N;
+
+          cumNcfN += yrNcfN;
+          cumRef15N += yrRevVatN * 0.15;
+          cumRef20N += yrRevVatN * 0.20;
+
+          yearlyRows.push({
+            year: y,
+            isSubYear1: y1.isSubYear1,
+            rateVatY: y1.rateVatY,
+            yrRevVatN,
+            yrRevNetN,
+            yrFieldOpexN,
+            yrAdminTaxN,
+            yrTotalCostN,
+            yrNcfN,
+            cumNcfN,
+            cumRef15N,
+            cumRef20N
+          });
+        }
+
+        // Точный срок окупаемости по помесячному/погодовому денежному потоку (в месяцах)
+        let paybackMonths = null;
+        if (capex1 === 0) {
+          paybackMonths = 0;
+        } else {
+          let rem = capex1;
+          for (let y = 1; y <= 30; y++) {
+            const yFlow = calcYearForOneBrigade(y).yrNcf1;
+            if (yFlow > 0) {
+              if (rem <= yFlow) {
+                paybackMonths = (y - 1) * 12 + rem / (yFlow / 12);
+                break;
+              }
+              rem -= yFlow;
+            } else if (y >= 2) {
+              // Если и со 2-го года поток неположительный, проект не окупается
+              break;
+            }
+          }
+        }
+
+        const roiAnnualPct = capex1 > 0 ? (yrNcf1Steady / capex1) * 100 : 0;
+        const workingCapital1 = moFieldOpex1 * s.paymentDelayMonths;
+        const workingCapitalN = workingCapital1 * N;
+
+        // Итоги за выбранный период T лет (1 бригада и N бригад)
+        const periodNetEffect1 = periodNcf1 - capex1;
+        const periodRevVatN = periodRevVat1 * N;
+        const periodRevNetN = periodRevNet1 * N;
+        const periodVatN = periodVat1 * N;
+        const periodFotN = periodFot1 * N;
+        const periodStN = periodSt1 * N;
+        const periodGsmN = periodGsm1 * N;
+        const periodOtherN = periodOther1 * N;
+        const periodFieldOpexN = periodFieldOpex1 * N;
+        const periodAdminTaxN = periodAdminTax1 * N;
+        const periodTotalCostN = periodTotalCost1 * N;
+        const periodOpSurplusN = periodOpSurplus1 * N;
+        const periodNcfN = periodNcf1 * N;
+        const periodNetEffectN = periodNcfN - capexN;
+
+        // Матрица масштаба для 1, 3, 5, 10, 15 (и выбранного N, если он нестандартный)
+        const baseCounts = [1, 3, 5, 10, 15];
+        if (!baseCounts.includes(N)) {
+          baseCounts.push(N);
+          baseCounts.sort((a, b) => a - b);
+        }
+        const scaleMatrix = baseCounts.map((cnt) => ({
+          brigades: cnt,
+          isCurrent: cnt === N,
+          workers: s.workers * cnt,
+          capex: capex1 * cnt,
+          yrRevVat: yrRevVat1Steady * cnt,
+          yrNcf: yrNcf1Steady * cnt,
+          periodRevVat: periodRevVat1 * cnt,
+          periodNcf: periodNcf1 * cnt,
+          periodNetEffect: periodNetEffect1 * cnt
+        }));
+
+        return {
+          N,
+          T,
+          workDaysYear,
+          effMonthsYear,
+          rateNetSteady,
+          dailyRevVat1,
+          capexRig1: s.capexRig,
+          capexExtra1,
+          capex1,
+          capexN,
+          workingCapital1,
+          workingCapitalN,
+          // Месяц (1 бригада)
+          moRevVat1,
+          moRevNet1,
+          moVat1,
+          moFot1,
+          moFieldOpex1,
+          moTotalCost1,
+          moOpSurplus1,
+          moNcf1,
+          // Месяц (Флот N бригад)
+          moRevVatN: moRevVat1 * N,
+          moRevNetN: moRevNet1 * N,
+          moVatN: moVat1 * N,
+          moFotN: moFot1 * N,
+          moStN: s.opexSt * N,
+          moGsmN: s.opexGsm * N,
+          moOtherN: s.opexOther * N,
+          moFieldOpexN: moFieldOpex1 * N,
+          moAdminTaxN: s.adminTax * N,
+          moTotalCostN: moTotalCost1 * N,
+          moOpSurplusN: moOpSurplus1 * N,
+          moNcfN: moNcf1 * N,
+          // Стационарный год (1 бригада и N бригад)
+          yrRevVat1Steady,
+          yrRevNet1Steady,
+          yrVat1Steady,
+          yrFot1,
+          yrSt1,
+          yrGsm1,
+          yrOther1,
+          yrFieldOpex1,
+          yrAdminTax1,
+          yrTotalCost1,
+          yrOpSurplus1Steady,
+          yrNcf1Steady,
+          yrRevVatNSteady: yrRevVat1Steady * N,
+          yrRevNetNSteady: yrRevNet1Steady * N,
+          yrVatNSteady: yrVat1Steady * N,
+          yrFotN: yrFot1 * N,
+          yrStN: yrSt1 * N,
+          yrGsmN: yrGsm1 * N,
+          yrOtherN: yrOther1 * N,
+          yrFieldOpexN: yrFieldOpex1 * N,
+          yrAdminTaxN: yrAdminTax1 * N,
+          yrTotalCostN: yrTotalCost1 * N,
+          yrOpSurplusNSteady: yrOpSurplus1Steady * N,
+          yrNcfNSteady: yrNcf1Steady * N,
+          // Итоги за период T лет
+          periodRevVat1,
+          periodNcf1,
+          periodNetEffect1,
+          periodRevVatN,
+          periodRevNetN,
+          periodVatN,
+          periodFotN,
+          periodStN,
+          periodGsmN,
+          periodOtherN,
+          periodFieldOpexN,
+          periodAdminTaxN,
+          periodTotalCostN,
+          periodOpSurplusN,
+          periodNcfN,
+          periodNetEffectN,
+          // Коэффициенты эффективности
+          netMarginPct,
+          netMarginNoVatPct,
+          paybackMonths,
+          roiAnnualPct,
+          prodWorkerDayRub,
+          prodVsDrillingPct,
+          yearlyRows,
+          scaleMatrix
+        };
+      }
+
+      /* =========================================================================
+       * 4. ОТРИСОВКА СПИСКА ПОЗИЦИЙ CAPEX 2–13 В ЛЕВОЙ ПАНЕЛИ
+       * ========================================================================= */
+      function renderCapexSidebarItems() {
+        const listEl = document.getElementById('capex-items-list');
+        if (!listEl) return;
+        listEl.innerHTML = '';
+
+        state.equipItems.forEach((item, idx) => {
+          const row = document.createElement('div');
+          row.className = 'py-2 flex flex-col gap-1.5';
+          row.innerHTML = `
+            <div class="text-[11px] font-medium text-slate-700 leading-snug">
+              <span class="font-bold text-navy">${item.id}.</span> ${item.name}
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1">
+                <span class="text-[10px] text-slate-400">Кол-во:</span>
+                <input
+                  type="number"
+                  min="0"
+                  step="${item.unit === 'м' ? 100 : 1}"
+                  value="${item.qty}"
+                  data-equip-qty="${idx}"
+                  aria-label="Количество для позиции ${item.id}"
+                  class="clean-num tab-nums w-16 text-right text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded px-1.5 py-0.5 focus:border-navy outline-none"
+                />
+                <span class="text-[11px] text-slate-500">${item.unit}</span>
+              </div>
+              <div class="flex items-center gap-1">
+                <input
+                  type="number"
+                  min="0"
+                  max="25"
+                  step="0.05"
+                  value="${item.costMln.toFixed(2)}"
+                  data-equip-cost="${idx}"
+                  aria-label="Стоимость позиции ${item.id} в млн рублей"
+                  class="clean-num tab-nums w-20 text-right text-xs font-bold text-navy bg-white border border-slate-300 rounded px-1.5 py-0.5 focus:border-ambercopper outline-none"
+                />
+                <span class="text-[11px] text-slate-500">млн ₽</span>
+              </div>
+            </div>
+          `;
+          listEl.appendChild(row);
+        });
+
+        // Привязка обработчиков изменения количества и стоимости позиций 2–13
+        listEl.querySelectorAll('[data-equip-qty]').forEach((inp) => {
+          inp.addEventListener('input', (e) => {
+            const i = parseInt(e.target.dataset.equipQty, 10);
+            const val = Math.max(0, parseFloat(e.target.value) || 0);
+            state.equipItems[i].qty = val;
+            recalculateAndRender();
+          });
+        });
+
+        listEl.querySelectorAll('[data-equip-cost]').forEach((inp) => {
+          inp.addEventListener('input', (e) => {
+            const i = parseInt(e.target.dataset.equipCost, 10);
+            const val = Math.max(0, parseFloat(e.target.value) || 0);
+            state.equipItems[i].costMln = val;
+            recalculateAndRender();
+          });
+        });
+      }
+
+      /* =========================================================================
+       * 5. ОБНОВЛЕНИЕ КАРТОЧЕК KPI, ПОДПИСЕЙ И ТАБЛИЦ
+       * ========================================================================= */
+      function updateAllReadouts(m) {
+        // Подписи в левой панели
+        document.getElementById('lbl-horizon-readout').textContent = yearWord(m.T);
+        document.getElementById('lbl-wc-sidebar').textContent = fmtMln(m.workingCapitalN, 2);
+        document.getElementById('lbl-rate-net').textContent = `${fmtInt(m.rateNetSteady)} ₽/ч`;
+        document.getElementById('lbl-daily-rev').textContent = `${fmtInt(m.dailyRevVat1 * 1e6)} ₽`;
+        document.getElementById('lbl-vat-current').textContent = `${state.vatPct}%`;
+        document.getElementById('lbl-maint-hours').textContent = `${fmtNum(Math.max(0, 24 - state.hoursDay), 1)} ч/сут`;
+        document.getElementById('lbl-month-hours').textContent = `${fmtInt(state.hoursDay * 30)} ч`;
+        document.getElementById('lbl-work-days').textContent = `${fmtNum(m.workDaysYear, 1)} сут`;
+        document.getElementById('lbl-eff-months').textContent = `${fmtNum(m.effMonthsYear, 2)} мес.`;
+        document.getElementById('lbl-capex-extra-1').textContent = fmtMln(m.capexExtra1, 2);
+        document.getElementById('lbl-capex-summary-sidebar').textContent = `${fmtNum(m.capex1, 2)} / ${fmtNum(m.capexN, 2)} млн ₽`;
+        document.getElementById('lbl-fot-1').textContent = `${fmtNum(m.moFot1, 2)} млн ₽/мес.`;
+        document.getElementById('lbl-field-opex-1').textContent = `${fmtNum(m.moFieldOpex1, 2)} млн ₽/мес.`;
+        document.getElementById('lbl-total-cost-1').textContent = `${fmtNum(m.moTotalCost1, 2)} млн ₽/мес.`;
+
+        // Бейдж активного ценового сценария
+        const presetBadge = document.getElementById('active-preset-badge');
+        if (state.rateVat === 12200) {
+          presetBadge.textContent = 'Консервативный сценарий';
+          presetBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-ambercopper-soft text-ambercopper-dark';
+        } else if (state.rateVat === 12500) {
+          presetBadge.textContent = 'Базовый сценарий';
+          presetBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slateblue-soft text-navy';
+        } else if (state.rateVat === 13000) {
+          presetBadge.textContent = 'Оптимистичный сценарий';
+          presetBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emeraldteal-soft text-emeraldteal';
+        } else {
+          presetBadge.textContent = `Индивидуальный (${fmtInt(state.rateVat)} ₽/ч)`;
+          presetBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-200 text-slate-800';
+        }
+
+        // Синхронизация кнопок быстрого выбора бригад и периода
+        document.querySelectorAll('[data-quick-brigades]').forEach((btn) => {
+          const cnt = parseInt(btn.dataset.quickBrigades, 10);
+          const active = cnt === m.N;
+          if (btn.classList.contains('quick-brig-btn')) {
+            btn.className = `quick-brig-btn tab-nums px-2 py-0.5 text-xs font-semibold rounded-md border transition ${
+              active ? 'border-navy bg-navy text-white' : 'border-slate-200 bg-white text-slate-700 hover:border-navy'
+            }`;
+          } else {
+            btn.className = `quick-brig-top tab-nums px-2.5 py-1 text-xs font-semibold rounded-lg transition ${
+              active ? 'bg-navy text-white shadow-sm' : 'text-slate-600 hover:text-navy'
+            }`;
+          }
+        });
+
+        const customPill = document.getElementById('custom-brigade-pill');
+        if (![1, 3, 5, 10, 15].includes(m.N)) {
+          customPill.textContent = `Выбрано: ${m.N} бриг.`;
+          customPill.classList.remove('hidden');
+        } else {
+          customPill.classList.add('hidden');
+        }
+
+        document.querySelectorAll('[data-horizon-btn]').forEach((btn) => {
+          const yr = parseInt(btn.dataset.horizonBtn, 10);
+          const active = yr === m.T;
+          if (btn.classList.contains('horizon-btn')) {
+            btn.className = `horizon-btn tab-nums py-1.5 text-xs font-semibold rounded-lg border transition ${
+              active ? 'border-navy bg-navy text-white' : 'border-slate-200 bg-white text-slate-700 hover:border-navy'
+            }`;
+          } else {
+            btn.className = `horizon-top-btn tab-nums px-2.5 py-1 text-xs font-semibold rounded-lg transition ${
+              active ? 'bg-navy text-white shadow-sm' : 'text-slate-600 hover:text-navy'
+            }`;
+          }
+        });
+
+        // Подсветка пресетов ставок
+        document.querySelectorAll('[data-scenario-preset]').forEach((btn) => {
+          const p = btn.dataset.scenarioPreset;
+          const isMatch =
+            (p === 'conservative' && state.rateVat === 12200) ||
+            (p === 'base' && state.rateVat === 12500) ||
+            (p === 'optimistic' && state.rateVat === 13000);
+          btn.className = `preset-rate-btn p-2 rounded-lg border text-left transition ${
+            isMatch ? 'border-navy bg-navy text-white' : 'border-slate-200 bg-white text-slate-700 hover:border-navy'
+          }`;
+          const valDiv = btn.querySelector('.tab-nums');
+          if (valDiv) {
+            valDiv.className = `tab-nums text-xs font-bold ${
+              isMatch ? 'text-amber-300' : p === 'optimistic' ? 'text-emeraldteal' : 'text-ambercopper'
+            }`;
+          }
+        });
+
+        // Подсветка НДС
+        document.querySelectorAll('[data-vat-btn]').forEach((btn) => {
+          const v = parseInt(btn.dataset.vatBtn, 10);
+          const active = v === state.vatPct;
+          btn.className = `vat-btn tab-nums py-1.5 text-xs font-semibold rounded-lg border transition ${
+            active ? 'border-navy bg-navy text-white' : 'border-slate-200 bg-white text-slate-700 hover:border-navy'
+          }`;
+        });
+
+        // Подсветка пресетов станка АПР-60/80
+        document.querySelectorAll('[data-rig-preset]').forEach((btn) => {
+          const rv = parseFloat(btn.dataset.rigPreset);
+          const active = Math.abs(state.capexRig - rv) < 0.01;
+          btn.className = `rig-preset-btn tab-nums px-2 py-0.5 text-[11px] font-semibold rounded border transition ${
+            active ? 'bg-navy text-white border-navy' : 'bg-white text-slate-700 border-slate-300 hover:border-navy'
+          }`;
+        });
+
+        // 6 КАРТОЧЕК KPI
+        const brigLabel = m.N === 1 ? '1 бригада' : `${m.N} бриг.`;
+        const periodLabel = yearWord(m.T);
+
+        document.getElementById('kpi-capex-title').textContent = `Совокупный CAPEX (${brigLabel})`;
+        document.getElementById('kpi-capex-val').textContent = fmtMln(m.capexN, 2);
+        document.getElementById('kpi-capex-sub1').innerHTML = `1 бригада: <strong class="text-slate-800">${fmtMln(m.capex1, 2)}</strong>`;
+        document.getElementById('kpi-capex-sub2').textContent = `Обор. капитал: ${fmtNum(m.workingCapitalN, 1)} млн`;
+
+        document.getElementById('kpi-rev-title').textContent = `Валовая выручка с НДС (за ${periodLabel})`;
+        document.getElementById('kpi-rev-val').textContent = fmtMln(m.periodRevVatN, 2);
+        document.getElementById('kpi-rev-sub1').innerHTML = `Флот/год: <strong class="text-slate-800">${fmtMln(m.yrRevVatNSteady, 2)}</strong>`;
+        document.getElementById('kpi-rev-sub2').textContent = `1 бриг.: ${fmtNum(m.moRevVat1, 2)} млн/мес`;
+
+        document.getElementById('kpi-cost-title').textContent = `Полные затраты OPEX+БПО (за ${periodLabel})`;
+        document.getElementById('kpi-cost-val').textContent = fmtMln(m.periodTotalCostN, 2);
+        document.getElementById('kpi-cost-sub1').innerHTML = `Полевой 1 бр.: <strong class="text-slate-800">${fmtNum(m.moFieldOpex1, 2)} млн/мес</strong>`;
+        document.getElementById('kpi-cost-sub2').textContent = `Флот/мес: ${fmtNum(m.moTotalCostN, 2)} млн`;
+
+        document.getElementById('kpi-ncf-title').textContent = `Чистый денежный поток (за ${periodLabel})`;
+        const ncfValEl = document.getElementById('kpi-ncf-val');
+        ncfValEl.textContent = fmtMln(m.periodNcfN, 2);
+        ncfValEl.className = `tab-nums text-2xl font-extrabold mt-1 ${m.periodNcfN >= 0 ? 'text-emeraldteal' : 'text-red-600'}`;
+        document.getElementById('kpi-ncf-sub1').innerHTML = `Флот/год: <strong class="${m.yrNcfNSteady >= 0 ? 'text-emeraldteal' : 'text-red-600'}">${fmtMln(m.yrNcfNSteady, 2)}</strong>`;
+        document.getElementById('kpi-ncf-sub2').innerHTML = `1 бриг./год: <strong class="text-slate-800">${fmtNum(m.yrNcf1Steady, 2)} млн</strong>`;
+
+        document.getElementById('kpi-neteff-title').textContent = `Чистый эффект сверх CAPEX (${periodLabel})`;
+        const netEffEl = document.getElementById('kpi-neteff-val');
+        netEffEl.textContent = fmtSignedMln(m.periodNetEffectN, 2);
+        netEffEl.className = `tab-nums text-2xl font-extrabold mt-1 ${m.periodNetEffectN >= 0 ? 'text-emeraldteal' : 'text-red-600'}`;
+        document.getElementById('kpi-neteff-sub1').innerHTML = `1 бригада: <strong class="text-slate-800">${fmtSignedMln(m.periodNetEffect1, 2)}</strong>`;
+
+        const marginBadge = document.getElementById('kpi-margin-badge');
+        marginBadge.textContent = `Маржа ${fmtPct(m.netMarginPct, 1)}`;
+        marginBadge.className = `tab-nums px-2 py-0.5 rounded-full font-bold ${
+          m.netMarginPct >= 15 ? 'bg-emeraldteal-soft text-emeraldteal' : m.netMarginPct > 0 ? 'bg-ambercopper-soft text-ambercopper-dark' : 'bg-red-100 text-red-700'
+        }`;
+
+        document.getElementById('kpi-payback-val').textContent =
+          m.paybackMonths !== null ? `${fmtNum(m.paybackMonths, 1)} мес.` : 'Не окупается';
+        document.getElementById('kpi-roi-sub').textContent = `ROI: ${fmtPct(m.roiAnnualPct, 1)}/год`;
+        const signProd = m.prodVsDrillingPct >= 0 ? '+' : '';
+        document.getElementById('kpi-worker-prod').textContent =
+          `${fmtInt(m.prodWorkerDayRub)} ₽/чел. (${signProd}${fmtNum(m.prodVsDrillingPct, 1)}%)`;
+
+        // Обновление всех 4 таблиц
+        renderPnlTable(m);
+        renderCashFlowTable(m);
+        renderCapexSpecTable(m);
+        renderScaleMatrixTable(m);
+      }
+
+      /* =========================================================================
+       * 6. ГЕНЕРАЦИЯ 4 АНАЛИТИЧЕСКИХ ТАБЛИЦ
+       * ========================================================================= */
+      function buildPnlRowsData(m) {
+        const revBase = m.moRevVat1 > 0 ? m.moRevVat1 : 1;
+        return [
+          { label: 'Валовая выручка (с НДС)', m1: m.moRevVat1, y1: m.yrRevVat1Steady, mN: m.moRevVatN, yN: m.yrRevVatNSteady, pN: m.periodRevVatN, pct: 100, rowType: 'bold-navy' },
+          { label: `НДС (${state.vatPct}%)`, m1: -m.moVat1, y1: -m.yrVat1Steady, mN: -m.moVatN, yN: -m.yrVatNSteady, pN: -m.periodVatN, pct: (m.moVat1 / revBase) * 100, rowType: 'muted' },
+          { label: 'Чистая выручка (без НДС)', m1: m.moRevNet1, y1: m.yrRevNet1Steady, mN: m.moRevNetN, yN: m.yrRevNetNSteady, pN: m.periodRevNetN, pct: (m.moRevNet1 / revBase) * 100, rowType: 'subtotal' },
+          { label: `ФОТ вахтового персонала (${state.workers} чел./бриг.)`, m1: -m.moFot1, y1: -m.yrFot1, mN: -m.moFotN, yN: -m.yrFotN, pN: -m.periodFotN, pct: (m.moFot1 / revBase) * 100, rowType: 'normal' },
+          { label: 'Привлеченная спецтехника (СИН-32, АЦН, тягачи, кран)', m1: -state.opexSt, y1: -m.yrSt1, mN: -m.moStN, yN: -m.yrStN, pN: -m.periodStN, pct: (state.opexSt / revBase) * 100, rowType: 'normal' },
+          { label: 'Горюче-смазочные материалы (ГСМ)', m1: -state.opexGsm, y1: -m.yrGsm1, mN: -m.moGsmN, yN: -m.yrGsmN, pN: -m.periodGsmN, pct: (state.opexGsm / revBase) * 100, rowType: 'normal' },
+          { label: 'Прочие полевые расходы (взносы ФОТ, ЗИП, ремонт)', m1: -state.opexOther, y1: -m.yrOther1, mN: -m.moOtherN, yN: -m.yrOtherN, pN: -m.periodOtherN, pct: (state.opexOther / revBase) * 100, rowType: 'normal' },
+          { label: 'Итого прямой полевой OPEX', m1: -m.moFieldOpex1, y1: -m.yrFieldOpex1, mN: -m.moFieldOpexN, yN: -m.yrFieldOpexN, pN: -m.periodFieldOpexN, pct: (m.moFieldOpex1 / revBase) * 100, rowType: 'subtotal-amber' },
+          { label: 'Полевой операционный остаток (до БПО и налогов)', m1: m.moOpSurplus1, y1: m.yrOpSurplus1Steady, mN: m.moOpSurplusN, yN: m.yrOpSurplusNSteady, pN: m.periodOpSurplusN, pct: (m.moOpSurplus1 / revBase) * 100, rowType: 'subtotal' },
+          { label: 'Управление (БПО, супервайзинг), амортизация и налоги', m1: -state.adminTax, y1: -m.yrAdminTax1, mN: -m.moAdminTaxN, yN: -m.yrAdminTaxN, pN: -m.periodAdminTaxN, pct: (state.adminTax / revBase) * 100, rowType: 'normal' },
+          { label: 'Чистый денежный поток (ЧДП / Чистая прибыль)', m1: m.moNcf1, y1: m.yrNcf1Steady, mN: m.moNcfN, yN: m.yrNcfNSteady, pN: m.periodNcfN, pct: m.netMarginPct, rowType: 'highlight-profit' },
+          { label: 'Инвестиционные затраты (CAPEX)', m1: null, y1: -m.capex1, mN: null, yN: -m.capexN, pN: -m.capexN, pct: null, rowType: 'capex-row' },
+          { label: `Чистый эффект для инвестора сверх CAPEX (за ${yearWord(m.T)})`, m1: null, y1: m.yrNcf1Steady - m.capex1, mN: null, yN: m.yrNcfNSteady - m.capexN, pN: m.periodNetEffectN, pct: null, rowType: 'highlight-total' }
+        ];
+      }
+
+      function renderPnlTable(m) {
+        document.getElementById('th-fleet-mo').textContent = `Флот (${m.N}) / мес.`;
+        document.getElementById('th-fleet-yr').textContent = `Флот (${m.N}) / год`;
+        document.getElementById('th-fleet-period').textContent = `Флот (${m.N}) / за ${yearWord(m.T)}`;
+
+        const tbody = document.getElementById('tbody-pnl');
+        const rows = buildPnlRowsData(m);
+        tbody.innerHTML = rows
+          .map((r) => {
+            let trCls = 'hover:bg-slate-50';
+            let labelCls = 'text-slate-700';
+            if (r.rowType === 'bold-navy') {
+              trCls = 'bg-slate-50/90 font-bold';
+              labelCls = 'text-navy font-bold';
+            } else if (r.rowType === 'subtotal') {
+              trCls = 'bg-slate-50/60 font-semibold';
+              labelCls = 'text-slate-900 font-semibold';
+            } else if (r.rowType === 'subtotal-amber') {
+              trCls = 'bg-ambercopper-soft/50 font-semibold';
+              labelCls = 'text-ambercopper-dark font-semibold';
+            } else if (r.rowType === 'highlight-profit') {
+              trCls = 'bg-emeraldteal-soft/70 font-bold';
+              labelCls = 'text-emeraldteal-dark font-bold';
+            } else if (r.rowType === 'highlight-total') {
+              trCls = 'bg-navy text-white font-bold';
+              labelCls = 'text-white font-bold';
+            } else if (r.rowType === 'muted') {
+              labelCls = 'text-slate-500';
+            }
+
+            const cellFmt = (v) => (v === null ? '—' : `${fmtNum(v, 2)} млн`);
+            const pctStr = r.pct === null ? '—' : fmtPct(r.pct, 1);
+            const periodCellCls = r.rowType === 'highlight-total' ? 'bg-navy-dark text-amber-300' : 'bg-slateblue-soft/30 font-bold';
+
+            return `
+              <tr class="${trCls}">
+                <td class="py-2.5 px-4 ${labelCls}">${r.label}</td>
+                <td class="py-2.5 px-3 text-right">${cellFmt(r.m1)}</td>
+                <td class="py-2.5 px-3 text-right">${cellFmt(r.y1)}</td>
+                <td class="py-2.5 px-3 text-right">${cellFmt(r.mN)}</td>
+                <td class="py-2.5 px-3 text-right">${cellFmt(r.yN)}</td>
+                <td class="py-2.5 px-4 text-right ${periodCellCls}">${cellFmt(r.pN)}</td>
+                <td class="py-2.5 px-3 text-right">${pctStr}</td>
+              </tr>
+            `;
+          })
+          .join('');
+      }
+
+      function renderCashFlowTable(m) {
+        const tbody = document.getElementById('tbody-cf');
+        let html = `
+          <tr class="bg-ambercopper-soft/40 font-semibold text-slate-800">
+            <td class="py-2.5 px-4 font-bold text-navy">Год 0 (Инвестиции CAPEX)</td>
+            <td class="py-2.5 px-3 text-right">—</td>
+            <td class="py-2.5 px-3 text-right">0,00 млн</td>
+            <td class="py-2.5 px-3 text-right">0,00 млн</td>
+            <td class="py-2.5 px-3 text-right">0,00 млн</td>
+            <td class="py-2.5 px-3 text-right">0,00 млн</td>
+            <td class="py-2.5 px-3 text-right text-ambercopper-dark">-${fmtNum(m.capexN, 2)} млн</td>
+            <td class="py-2.5 px-4 text-right font-bold text-ambercopper-dark">-${fmtNum(m.capexN, 2)} млн</td>
+          </tr>
+        `;
+
+        m.yearlyRows.forEach((yr) => {
+          const cumColor = yr.cumNcfN >= 0 ? 'text-emeraldteal font-bold' : 'text-ambercopper-dark font-semibold';
+          const subTag = yr.isSubYear1 ? ' <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">Субподряд</span>' : '';
+          html += `
+            <tr class="hover:bg-slate-50">
+              <td class="py-2.5 px-4 font-semibold text-slate-800">Год ${yr.year}${subTag}</td>
+              <td class="py-2.5 px-3 text-right">${fmtInt(yr.rateVatY)} ₽/ч</td>
+              <td class="py-2.5 px-3 text-right">${fmtNum(yr.yrRevVatN, 2)} млн</td>
+              <td class="py-2.5 px-3 text-right">${fmtNum(yr.yrRevNetN, 2)} млн</td>
+              <td class="py-2.5 px-3 text-right">-${fmtNum(yr.yrFieldOpexN, 2)} млн</td>
+              <td class="py-2.5 px-3 text-right">-${fmtNum(yr.yrAdminTaxN, 2)} млн</td>
+              <td class="py-2.5 px-3 text-right font-bold ${yr.yrNcfN >= 0 ? 'text-emeraldteal' : 'text-red-600'}">${fmtSignedMln(yr.yrNcfN, 2)}</td>
+              <td class="py-2.5 px-4 text-right ${cumColor}">${fmtSignedMln(yr.cumNcfN, 2)}</td>
+            </tr>
+          `;
+        });
+
+        html += `
+          <tr class="bg-navy text-white font-bold">
+            <td class="py-3 px-4">Итого за ${yearWord(m.T)}</td>
+            <td class="py-3 px-3 text-right">—</td>
+            <td class="py-3 px-3 text-right">${fmtNum(m.periodRevVatN, 2)} млн</td>
+            <td class="py-3 px-3 text-right">${fmtNum(m.periodRevNetN, 2)} млн</td>
+            <td class="py-3 px-3 text-right">-${fmtNum(m.periodFieldOpexN, 2)} млн</td>
+            <td class="py-3 px-3 text-right">-${fmtNum(m.periodAdminTaxN, 2)} млн</td>
+            <td class="py-3 px-3 text-right text-emerald-300">${fmtSignedMln(m.periodNcfN, 2)}</td>
+            <td class="py-3 px-4 text-right text-amber-300">${fmtSignedMln(m.periodNetEffectN, 2)}</td>
+          </tr>
+        `;
+        tbody.innerHTML = html;
+      }
+
+      function renderCapexSpecTable(m) {
+        document.getElementById('th-capex-fleet').textContent = `CAPEX флота (${m.N} бриг.)`;
+        const tbody = document.getElementById('tbody-capex-spec');
+
+        let html = `
+          <tr class="bg-slateblue-soft/40 font-semibold">
+            <td class="py-2.5 px-4 font-bold text-navy">1</td>
+            <td class="py-2.5 px-3 font-bold text-navy">Мобильный подъемный агрегат АПР-60/80 (г/п 60–80 т)</td>
+            <td class="py-2.5 px-3">1 ед. (самоходный)</td>
+            <td class="py-2.5 px-3 text-right font-bold">${fmtMln(m.capexRig1, 2)}</td>
+            <td class="py-2.5 px-4 text-right font-bold text-navy">${fmtMln(m.capexRig1 * m.N, 2)}</td>
+          </tr>
+        `;
+
+        state.equipItems.forEach((it) => {
+          html += `
+            <tr class="hover:bg-slate-50">
+              <td class="py-2 px-4 text-slate-500 font-semibold">${it.id}</td>
+              <td class="py-2 px-3 text-slate-800">${it.name}</td>
+              <td class="py-2 px-3 text-slate-600">${fmtInt(it.qty)} ${it.unit}</td>
+              <td class="py-2 px-3 text-right ${it.costMln > 0 ? 'font-semibold text-slate-900' : 'text-slate-400'}">${fmtMln(it.costMln, 2)}</td>
+              <td class="py-2 px-4 text-right ${it.costMln > 0 ? 'font-semibold text-navy' : 'text-slate-400'}">${fmtMln(it.costMln * m.N, 2)}</td>
+            </tr>
+          `;
+        });
+
+        html += `
+          <tr class="bg-slate-50 text-slate-600 italic">
+            <td class="py-2 px-4 font-semibold">14</td>
+            <td class="py-2 px-3">Сопутствующая спецтехника (СИН-32, АЦН 2 ед., тягачи, автокран и площадка)</td>
+            <td class="py-2 px-3">По графику работ</td>
+            <td colspan="2" class="py-2 px-4 text-right not-italic font-medium text-ambercopper-dark">Учтено в OPEX (${fmtMln(state.opexSt, 2)}/мес. на 1 бриг.)</td>
+          </tr>
+          <tr class="bg-navy text-white font-bold">
+            <td colspan="3" class="py-3 px-4">ИТОГО ИНВЕСТИЦИОННЫЙ БЮДЖЕТ CAPEX</td>
+            <td class="py-3 px-3 text-right">${fmtMln(m.capex1, 2)}</td>
+            <td class="py-3 px-4 text-right text-amber-300">${fmtMln(m.capexN, 2)}</td>
+          </tr>
+        `;
+        tbody.innerHTML = html;
+      }
+
+      function renderScaleMatrixTable(m) {
+        document.getElementById('th-matrix-ncf-t').textContent = `ЧДП за ${yearWord(m.T)}`;
+        document.getElementById('th-matrix-eff-t').textContent = `Чистый эффект (${yearWord(m.T)})`;
+
+        const tbody = document.getElementById('tbody-scale-matrix');
+        tbody.innerHTML = m.scaleMatrix
+          .map((row) => {
+            const activeCls = row.isCurrent ? 'bg-slateblue-soft/80 font-bold' : 'hover:bg-slate-50';
+            const badge = row.isCurrent
+              ? ' <span class="ml-1.5 text-[10px] px-2 py-0.5 rounded-full bg-navy text-white">Выбрано</span>'
+              : '';
+            return `
+              <tr class="${activeCls}">
+                <td class="py-2.5 px-4 text-navy font-semibold">${row.brigades} бриг.${badge}</td>
+                <td class="py-2.5 px-3 text-right">${fmtInt(row.workers)} чел.</td>
+                <td class="py-2.5 px-3 text-right">${fmtMln(row.capex, 2)}</td>
+                <td class="py-2.5 px-3 text-right">${fmtMln(row.yrRevVat, 2)}</td>
+                <td class="py-2.5 px-3 text-right text-emeraldteal font-semibold">${fmtMln(row.yrNcf, 2)}</td>
+                <td class="py-2.5 px-3 text-right">${fmtMln(row.periodNcf, 2)}</td>
+                <td class="py-2.5 px-4 text-right bg-emeraldteal-soft/40 font-bold ${row.periodNetEffect >= 0 ? 'text-emeraldteal-dark' : 'text-red-600'}">${fmtSignedMln(row.periodNetEffect, 2)}</td>
+              </tr>
+            `;
+          })
+          .join('');
+      }
+
+      /* =========================================================================
+       * 7. ИНТЕРАКТИВНЫЕ ГРАФИКИ CHART.JS (4 РЕЖИМА ОТОБРАЖЕНИЯ)
+       * ========================================================================= */
+      function renderChart(m) {
+        if (typeof Chart === 'undefined') return;
+        const canvas = document.getElementById('main-analytics-chart');
+        if (!canvas) return;
+
+        const titleEl = document.getElementById('chart-section-title');
+        const subEl = document.getElementById('chart-section-subtitle');
+        const monthlyScopeBar = document.getElementById('monthly-scope-bar');
+
+        monthlyScopeBar.classList.toggle('hidden', state.activeChartTab !== 'monthly');
+        monthlyScopeBar.classList.toggle('flex', state.activeChartTab === 'monthly');
+
+        if (chartInstance) {
+          chartInstance.destroy();
+          chartInstance = null;
+        }
+
+        const commonPlugins = {
+          legend: {
+            position: 'bottom',
+            labels: {
+              usePointStyle: true,
+              boxWidth: 10,
+              padding: 16,
+              font: { family: 'Inter, sans-serif', size: 12, weight: '600' },
+              color: '#334155'
+            }
+          },
+          tooltip: {
+            backgroundColor: '#1B365D',
+            titleFont: { family: 'Inter, sans-serif', size: 13, weight: '700' },
+            bodyFont: { family: 'Inter, sans-serif', size: 12 },
+            padding: 12,
+            cornerRadius: 10
+          }
+        };
+
+        if (state.activeChartTab === 'compare') {
+          titleEl.textContent = `Сравнение масштаба: 1 бригада vs Флот (${m.N} бриг.)`;
+          subEl.textContent = `Сопоставление CAPEX, годовых оборотов и чистого эффекта за ${yearWord(m.T)} (млн ₽)`;
+
+          chartInstance = new Chart(canvas, {
+            type: 'bar',
+            data: {
+              labels: [
+                'Совокупный CAPEX',
+                'Годовая выручка (с НДС)',
+                'Годовые полные затраты',
+                'Годовой ЧДП',
+                `Чистый эффект (${yearWord(m.T)})`
+              ],
+              datasets: [
+                {
+                  label: '1 бригада КРС',
+                  data: [m.capex1, m.yrRevVat1Steady, m.yrTotalCost1, m.yrNcf1Steady, m.periodNetEffect1],
+                  backgroundColor: '#4A6FA5',
+                  borderRadius: 6
+                },
+                {
+                  label: `Флот (${m.N} бриг.)`,
+                  data: [m.capexN, m.yrRevVatNSteady, m.yrTotalCostN, m.yrNcfNSteady, m.periodNetEffectN],
+                  backgroundColor: '#1B365D',
+                  borderRadius: 6
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                ...commonPlugins,
+                tooltip: {
+                  ...commonPlugins.tooltip,
+                  callbacks: {
+                    label: (ctx) => `${ctx.dataset.label}: ${fmtMln(ctx.parsed.y, 2)}`
+                  }
+                }
+              },
+              scales: {
+                x: { grid: { display: false }, ticks: { color: '#334155', font: { size: 11, weight: '600' } } },
+                y: {
+                  grid: { color: '#E2E8F0' },
+                  ticks: {
+                    color: '#475569',
+                    callback: (v) => `${fmtInt(v)} млн`
+                  }
+                }
+              }
+            }
+          });
+        } else if (state.activeChartTab === 'cashflow') {
+          titleEl.textContent = `Динамика окупаемости флота (${m.N} бриг.) на горизонте ${yearWord(m.T)}`;
+          subEl.textContent = `Накопленный чистый денежный поток от стартового CAPEX (-${fmtNum(m.capexN, 2)} млн ₽) и эталонный коридор маржинальности 15–20%`;
+
+          const labels = ['Старт (Год 0)', ...m.yearlyRows.map((r) => `Год ${r.year}`)];
+          const modelCurve = [-m.capexN, ...m.yearlyRows.map((r) => r.cumNcfN)];
+          const ref15Curve = [-m.capexN, ...m.yearlyRows.map((r) => r.cumRef15N)];
+          const ref20Curve = [-m.capexN, ...m.yearlyRows.map((r) => r.cumRef20N)];
+
+          chartInstance = new Chart(canvas, {
+            type: 'line',
+            data: {
+              labels,
+              datasets: [
+                {
+                  label: `Расчетная траектория ЧДП (маржа ${fmtPct(m.netMarginPct, 1)})`,
+                  data: modelCurve,
+                  borderColor: '#2A7B76',
+                  backgroundColor: 'rgba(42, 123, 118, 0.12)',
+                  borderWidth: 3,
+                  pointRadius: 5,
+                  pointBackgroundColor: '#2A7B76',
+                  fill: true,
+                  tension: 0.2
+                },
+                {
+                  label: 'Ориентир маржинальности 20%',
+                  data: ref20Curve,
+                  borderColor: '#4A6FA5',
+                  borderDash: [6, 4],
+                  borderWidth: 2,
+                  pointRadius: 3,
+                  fill: false,
+                  tension: 0.2
+                },
+                {
+                  label: 'Ориентир маржинальности 15%',
+                  data: ref15Curve,
+                  borderColor: '#C87A28',
+                  borderDash: [6, 4],
+                  borderWidth: 2,
+                  pointRadius: 3,
+                  fill: false,
+                  tension: 0.2
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                ...commonPlugins,
+                tooltip: {
+                  ...commonPlugins.tooltip,
+                  callbacks: {
+                    label: (ctx) => `${ctx.dataset.label}: ${fmtSignedMln(ctx.parsed.y, 2)}`
+                  }
+                }
+              },
+              scales: {
+                x: { grid: { display: false }, ticks: { color: '#334155', font: { size: 12, weight: '600' } } },
+                y: {
+                  grid: {
+                    color: (ctx) => (ctx.tick && ctx.tick.value === 0 ? '#0F172A' : '#E2E8F0'),
+                    lineWidth: (ctx) => (ctx.tick && ctx.tick.value === 0 ? 1.8 : 1)
+                  },
+                  ticks: {
+                    color: '#475569',
+                    callback: (v) => `${fmtInt(v)} млн`
+                  }
+                }
+              }
+            }
+          });
+        } else if (state.activeChartTab === 'monthly') {
+          const isFleet = state.monthlyScope === 'fleet';
+          const mult = isFleet ? m.N : 1;
+          const scopeText = isFleet ? `всего флота (${m.N} бриг.)` : '1 бригады КРС';
+          titleEl.textContent = `Помесячная структура доходов и затрат ${scopeText}`;
+          subEl.textContent = 'Декомпозиция 30-дневного производственного цикла по статьям выручки, налогов и себестоимости (млн ₽/мес.)';
+
+          const labels = [
+            'Валовая выручка с НДС',
+            'Выручка без НДС',
+            `НДС (${state.vatPct}%)`,
+            'ФОТ вахтового персонала',
+            'Привлеченная спецтехника',
+            'ГСМ',
+            'Прочие полевые (взносы, ЗИП)',
+            'БПО, амортизация и налоги',
+            'Чистый денежный поток (ЧДП)'
+          ];
+          const values = [
+            m.moRevVat1 * mult,
+            m.moRevNet1 * mult,
+            m.moVat1 * mult,
+            m.moFot1 * mult,
+            state.opexSt * mult,
+            state.opexGsm * mult,
+            state.opexOther * mult,
+            state.adminTax * mult,
+            m.moNcf1 * mult
+          ];
+          const colors = [
+            '#1B365D',
+            '#4A6FA5',
+            '#94A3B8',
+            '#C87A28',
+            '#D99044',
+            '#E5A965',
+            '#B86B1F',
+            '#64748B',
+            m.moNcf1 >= 0 ? '#2A7B76' : '#DC2626'
+          ];
+
+          chartInstance = new Chart(canvas, {
+            type: 'bar',
+            data: {
+              labels,
+              datasets: [
+                {
+                  label: isFleet ? `Сумма на флот ${m.N} бриг. (млн ₽/мес.)` : 'Сумма на 1 бригаду (млн ₽/мес.)',
+                  data: values,
+                  backgroundColor: colors,
+                  borderRadius: 6
+                }
+              ]
+            },
+            options: {
+              indexAxis: 'y',
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                ...commonPlugins,
+                legend: { display: false },
+                tooltip: {
+                  ...commonPlugins.tooltip,
+                  callbacks: {
+                    label: (ctx) => {
+                      const val = ctx.parsed.x;
+                      const share = m.moRevVat1 > 0 ? (val / (m.moRevVat1 * mult)) * 100 : 0;
+                      return `${fmtMln(val, 2)} (${fmtPct(share, 1)} от валовой выручки)`;
+                    }
+                  }
+                }
+              },
+              scales: {
+                x: {
+                  grid: { color: '#E2E8F0' },
+                  ticks: { color: '#475569', callback: (v) => `${fmtNum(v, 1)} млн` }
+                },
+                y: {
+                  grid: { display: false },
+                  ticks: { color: '#1E293B', font: { size: 11, weight: '600' } }
+                }
+              }
+            }
+          });
+        } else if (state.activeChartTab === 'matrix') {
+          titleEl.textContent = `Матрица масштабирования флота (от 1 до ${Math.max(15, m.N)} бригад) за ${yearWord(m.T)}`;
+          subEl.textContent = 'Соотношение требуемого CAPEX, совокупного ЧДП и чистого эффекта сверх инвестиций (млн ₽)';
+
+          chartInstance = new Chart(canvas, {
+            type: 'bar',
+            data: {
+              labels: m.scaleMatrix.map((r) => (r.isCurrent ? `${r.brigades} бриг. ★` : `${r.brigades} бриг.`)),
+              datasets: [
+                {
+                  label: 'Совокупный CAPEX',
+                  data: m.scaleMatrix.map((r) => r.capex),
+                  backgroundColor: '#C87A28',
+                  borderRadius: 6
+                },
+                {
+                  label: `Совокупный ЧДП за ${yearWord(m.T)}`,
+                  data: m.scaleMatrix.map((r) => r.periodNcf),
+                  backgroundColor: '#4A6FA5',
+                  borderRadius: 6
+                },
+                {
+                  label: `Чистый эффект сверх CAPEX (${yearWord(m.T)})`,
+                  data: m.scaleMatrix.map((r) => r.periodNetEffect),
+                  backgroundColor: '#2A7B76',
+                  borderRadius: 6
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                ...commonPlugins,
+                tooltip: {
+                  ...commonPlugins.tooltip,
+                  callbacks: {
+                    label: (ctx) => `${ctx.dataset.label}: ${fmtMln(ctx.parsed.y, 2)}`
+                  }
+                }
+              },
+              scales: {
+                x: { grid: { display: false }, ticks: { color: '#1E293B', font: { size: 12, weight: '700' } } },
+                y: {
+                  grid: { color: '#E2E8F0' },
+                  ticks: { color: '#475569', callback: (v) => `${fmtInt(v)} млн` }
+                }
+              }
+            }
+          });
+        }
+      }
+
+      /* =========================================================================
+       * 8. НАПОЛНЕНИЕ ПЕЧАТНОГО ОТЧЕТА ИНВЕСТОРА (ПРЕДПРОСМОТР И PDF)
+       * ========================================================================= */
+      function populateInvestorReport() {
+        const m = latestModel;
+        if (!m) return;
+
+        document.getElementById('report-scenario-name').textContent =
+          state.scenarioTitle.trim() || 'Инвестиционная оценка флота КРС — Заказчик «БНД»';
+
+        // 1. Паспорт параметров
+        const gtmText =
+          state.gtmMode === 'subcontract'
+            ? `Субподряд 1-й год (-${fmtNum(state.subDiscountPct, 1)}%)`
+            : 'Прямой целевой тендер (0%)';
+
+        const assumptions = [
+          { k: 'Масштаб флота КРС', v: `${m.N} бриг. (${m.N * state.workers} чел. вахты)` },
+          { k: 'Горизонт планирования', v: yearWord(m.T) },
+          { k: 'Коммерческая ставка', v: `${fmtInt(state.rateVat)} ₽/ч (НДС ${state.vatPct}%)` },
+          { k: 'Режим и КУВ', v: `${fmtNum(state.hoursDay, 1)} ч/сут | КУВ ${fmtNum(state.kuv, 2)} (${fmtNum(m.workDaysYear, 1)} сут)` },
+          { k: 'Стратегия входа', v: gtmText },
+          { k: 'CAPEX на 1 бригаду', v: `${fmtMln(m.capex1, 2)} (станок ${fmtNum(m.capexRig1, 1)} млн)` },
+          { k: 'Полевой OPEX (1 бриг.)', v: `${fmtMln(m.moFieldOpex1, 2)} / мес.` },
+          { k: 'Резерв обор. капитала', v: `${fmtMln(m.workingCapitalN, 2)} (${fmtNum(state.paymentDelayMonths, 1)} мес.)` }
+        ];
+
+        document.getElementById('report-assumptions-grid').innerHTML = assumptions
+          .map(
+            (a) => `
+            <div class="bg-white p-2.5 rounded-lg border border-slate-200">
+              <div class="text-[10px] text-slate-500 uppercase font-semibold">${a.k}</div>
+              <div class="text-xs font-bold text-navy mt-0.5">${a.v}</div>
+            </div>
+          `
+          )
+          .join('');
+
+        // 2. KPI-карточки отчета
+        const kpiCards = [
+          { title: `Совокупный CAPEX (${m.N} бриг.)`, val: fmtMln(m.capexN, 2), sub: `На 1 бригаду: ${fmtMln(m.capex1, 2)}`, accent: 'border-navy' },
+          { title: `Валовая выручка (за ${yearWord(m.T)})`, val: fmtMln(m.periodRevVatN, 2), sub: `В год: ${fmtMln(m.yrRevVatNSteady, 2)}`, accent: 'border-slateblue' },
+          { title: `Полные затраты (за ${yearWord(m.T)})`, val: fmtMln(m.periodTotalCostN, 2), sub: `1 бриг./мес: ${fmtMln(m.moTotalCost1, 2)}`, accent: 'border-ambercopper' },
+          { title: `Чистый денежный поток (${yearWord(m.T)})`, val: fmtMln(m.periodNcfN, 2), sub: `1 бриг./год: ${fmtMln(m.yrNcf1Steady, 2)}`, accent: 'border-emeraldteal' },
+          { title: `Чистый эффект сверх CAPEX`, val: fmtSignedMln(m.periodNetEffectN, 2), sub: `Чистая рентабельность: ${fmtPct(m.netMarginPct, 1)}`, accent: 'border-emeraldteal' },
+          { title: 'Срок окупаемости и ROI', val: m.paybackMonths !== null ? `${fmtNum(m.paybackMonths, 1)} мес.` : 'Не окупается', sub: `ROI: ${fmtPct(m.roiAnnualPct, 1)}/год | Выработка: ${fmtInt(m.prodWorkerDayRub)} ₽/сут`, accent: 'border-navy' }
+        ];
+
+        document.getElementById('report-kpi-grid').innerHTML = kpiCards
+          .map(
+            (c) => `
+            <div class="p-3 rounded-xl border border-slate-200 border-l-4 ${c.accent} bg-white">
+              <div class="text-[11px] font-semibold text-slate-500">${c.title}</div>
+              <div class="text-base font-extrabold text-navy mt-0.5">${c.val}</div>
+              <div class="text-[11px] text-slate-600 mt-1">${c.sub}</div>
+            </div>
+          `
+          )
+          .join('');
+
+        // 3. Снимок текущего графика Chart.js в высоком разрешении
+        const chartTitle = document.getElementById('chart-section-title').textContent;
+        document.getElementById('report-chart-heading').textContent = `3. Визуализация: ${chartTitle}`;
+        if (chartInstance && typeof chartInstance.toBase64Image === 'function') {
+          document.getElementById('report-chart-img').src = chartInstance.toBase64Image('image/png', 1);
+        }
+
+        // 4. Таблица P&L отчета
+        document.getElementById('report-pnl-thead').innerHTML = `
+          <tr>
+            <th class="p-2 border-b border-slate-200">Статья доходов и затрат</th>
+            <th class="p-2 border-b border-slate-200 text-right">1 бриг./мес.</th>
+            <th class="p-2 border-b border-slate-200 text-right">1 бриг./год</th>
+            <th class="p-2 border-b border-slate-200 text-right">Флот (${m.N})/мес.</th>
+            <th class="p-2 border-b border-slate-200 text-right">Флот (${m.N})/год</th>
+            <th class="p-2 border-b border-slate-200 text-right">Флот за ${yearWord(m.T)}</th>
+          </tr>
+        `;
+
+        const pnlRows = buildPnlRowsData(m);
+        document.getElementById('report-pnl-tbody').innerHTML = pnlRows
+          .map((r) => {
+            const isBold = r.rowType.includes('bold') || r.rowType.includes('highlight') || r.rowType.includes('subtotal');
+            const bg =
+              r.rowType === 'highlight-total'
+                ? 'bg-slate-100 font-extrabold text-navy'
+                : r.rowType === 'highlight-profit'
+                ? 'bg-emerald-50 font-bold text-emerald-900'
+                : isBold
+                ? 'font-semibold bg-slate-50/70'
+                : '';
+            const cf = (v) => (v === null ? '—' : `${fmtNum(v, 2)} млн`);
+            return `
+              <tr class="${bg}">
+                <td class="p-2">${r.label}</td>
+                <td class="p-2 text-right">${cf(r.m1)}</td>
+                <td class="p-2 text-right">${cf(r.y1)}</td>
+                <td class="p-2 text-right">${cf(r.mN)}</td>
+                <td class="p-2 text-right">${cf(r.yN)}</td>
+                <td class="p-2 text-right font-bold">${cf(r.pN)}</td>
+              </tr>
+            `;
+          })
+          .join('');
+
+        // 5. Таблица Cash Flow отчета
+        let cfHtml = `
+          <tr class="bg-slate-50 font-semibold">
+            <td class="p-2">Год 0 (CAPEX)</td>
+            <td class="p-2 text-right">—</td>
+            <td class="p-2 text-right">0,00</td>
+            <td class="p-2 text-right">0,00</td>
+            <td class="p-2 text-right">0,00</td>
+            <td class="p-2 text-right">0,00</td>
+            <td class="p-2 text-right">-${fmtNum(m.capexN, 2)} млн</td>
+            <td class="p-2 text-right">-${fmtNum(m.capexN, 2)} млн</td>
+          </tr>
+        `;
+        m.yearlyRows.forEach((yr) => {
+          cfHtml += `
+            <tr>
+              <td class="p-2 font-semibold">Год ${yr.year}${yr.isSubYear1 ? ' (субподряд)' : ''}</td>
+              <td class="p-2 text-right">${fmtInt(yr.rateVatY)} ₽/ч</td>
+              <td class="p-2 text-right">${fmtNum(yr.yrRevVatN, 2)} млн</td>
+              <td class="p-2 text-right">${fmtNum(yr.yrRevNetN, 2)} млн</td>
+              <td class="p-2 text-right">-${fmtNum(yr.yrFieldOpexN, 2)} млн</td>
+              <td class="p-2 text-right">-${fmtNum(yr.yrAdminTaxN, 2)} млн</td>
+              <td class="p-2 text-right font-bold">${fmtSignedMln(yr.yrNcfN, 2)}</td>
+              <td class="p-2 text-right font-bold">${fmtSignedMln(yr.cumNcfN, 2)}</td>
+            </tr>
+          `;
+        });
+        document.getElementById('report-cf-tbody').innerHTML = cfHtml;
+
+        // 6. Таблица CAPEX отчета
+        document.getElementById('report-capex-fleet-th').textContent = `CAPEX флота (${m.N} бриг.)`;
+        let capexHtml = `
+          <tr class="font-semibold bg-slate-50/70">
+            <td class="p-1.5">1</td>
+            <td class="p-1.5">Мобильный подъемный станок АПР-60/80 (г/п 60–80 т)</td>
+            <td class="p-1.5">1 ед.</td>
+            <td class="p-1.5 text-right">${fmtMln(m.capexRig1, 2)}</td>
+            <td class="p-1.5 text-right">${fmtMln(m.capexRig1 * m.N, 2)}</td>
+          </tr>
+        `;
+        state.equipItems.forEach((it) => {
+          capexHtml += `
+            <tr>
+              <td class="p-1.5 text-slate-500">${it.id}</td>
+              <td class="p-1.5">${it.name}</td>
+              <td class="p-1.5">${fmtInt(it.qty)} ${it.unit}</td>
+              <td class="p-1.5 text-right">${fmtMln(it.costMln, 2)}</td>
+              <td class="p-1.5 text-right">${fmtMln(it.costMln * m.N, 2)}</td>
+            </tr>
+          `;
+        });
+        capexHtml += `
+          <tr class="bg-slate-100 font-extrabold text-navy">
+            <td colspan="3" class="p-2">ИТОГО CAPEX</td>
+            <td class="p-2 text-right">${fmtMln(m.capex1, 2)}</td>
+            <td class="p-2 text-right">${fmtMln(m.capexN, 2)}</td>
+          </tr>
+        `;
+        document.getElementById('report-capex-tbody').innerHTML = capexHtml;
+      }
+
+      /* =========================================================================
+       * 9. ВЫГРУЗКА РАСЧЕТОВ В EXCEL (.XLSX, 5 ЛИСТОВ) И CSV
+       * ========================================================================= */
+      function round2(v) {
+        return v === null || v === undefined ? '' : Math.round(v * 100) / 100;
+      }
+
+      function buildWorkbookSheetsData(m) {
+        const title = state.scenarioTitle.trim() || 'Инвестиционная оценка флота КРС — Заказчик «БНД»';
+
+        // Лист 1: Паспорт и KPI
+        const sheet1 = [
+          ['ООО «ТАЧ ОЙЛ» — ИНВЕСТИЦИОННЫЙ ТЕРМИНАЛ ПРОЕКТА КРС'],
+          ['Сценарий / Клиент:', title],
+          ['Реквизиты консультанта:', 'ООО «Тач Ойл» | www.touchoil-consult.com | office@touchoil-consult.com | Ноябрь 2026 г.'],
+          [],
+          ['ВХОДНЫЕ ПАРАМЕТРЫ МОДЕЛИ', 'Значение', 'Ед. изм.'],
+          ['Количество бригад КРС (N)', m.N, 'бриг.'],
+          ['Горизонт планирования (T)', m.T, 'лет'],
+          ['Коммерческая часовая ставка (с НДС)', state.rateVat, 'руб./ч'],
+          ['Ставка НДС', state.vatPct, '%'],
+          ['Часовая ставка без НДС', Math.round(m.rateNetSteady), 'руб./ч'],
+          ['Нормативная суточная загрузка', state.hoursDay, 'ч/сут'],
+          ['Коэффициент использования времени (КУВ)', state.kuv, 'доля (рабочих сут/год: ' + round2(m.workDaysYear) + ')'],
+          ['Стратегия входа на рынок', state.gtmMode === 'subcontract' ? 'Субподряд в 1-й год' : 'Прямой целевой тендер', state.gtmMode === 'subcontract' ? `Дисконт 1-го года: ${state.subDiscountPct}%` : 'Дисконт 0%'],
+          ['Численность вахтового состава 1 бригады', state.workers, 'чел.'],
+          ['Средняя оплата труда 1 работника', state.salaryK, 'тыс. руб./мес.'],
+          ['Отсрочка платежа Заказчика', state.paymentDelayMonths, 'мес.'],
+          [],
+          ['КЛЮЧЕВЫЕ ПОКАЗАТЕЛИ ЭФФЕКТИВНОСТИ (KPI)', 'На 1 бригаду', `На флот (${m.N} бриг.)`, 'Ед. изм.'],
+          ['Совокупный инвестиционный бюджет (CAPEX)', round2(m.capex1), round2(m.capexN), 'млн руб.'],
+          ['Резерв оборотного капитала на кассовый разрыв', round2(m.workingCapital1), round2(m.workingCapitalN), 'млн руб.'],
+          ['Годовая валовая выручка с НДС (стационарная)', round2(m.yrRevVat1Steady), round2(m.yrRevVatNSteady), 'млн руб./год'],
+          ['Годовой чистый денежный поток (ЧДП)', round2(m.yrNcf1Steady), round2(m.yrNcfNSteady), 'млн руб./год'],
+          [`Совокупная выручка с НДС за ${yearWord(m.T)}`, round2(m.periodRevVat1), round2(m.periodRevVatN), 'млн руб.'],
+          [`Совокупный ЧДП за ${yearWord(m.T)}`, round2(m.periodNcf1), round2(m.periodNcfN), 'млн руб.'],
+          [`Чистый денежный эффект сверх CAPEX за ${yearWord(m.T)}`, round2(m.periodNetEffect1), round2(m.periodNetEffectN), 'млн руб.'],
+          ['Чистая рентабельность (к выручке с НДС)', round2(m.netMarginPct), round2(m.netMarginPct), '%'],
+          ['Срок окупаемости CAPEX', m.paybackMonths !== null ? round2(m.paybackMonths) : 'Не окупается', m.paybackMonths !== null ? round2(m.paybackMonths) : 'Не окупается', 'мес.'],
+          ['Годовая рентабельность инвестиций (ROI)', round2(m.roiAnnualPct), round2(m.roiAnnualPct), '%/год'],
+          ['Суточная выработка на 1 работника', Math.round(m.prodWorkerDayRub), Math.round(m.prodWorkerDayRub), 'руб./чел./сут']
+        ];
+
+        // Лист 2: P&L 1 vs N бригад
+        const sheet2 = [
+          ['СРАВНИТЕЛЬНАЯ ФИНАНСОВАЯ МОДЕЛЬ (P&L): 1 БРИГАДА VS ФЛОТ (МЛН РУБ.)'],
+          ['Статья доходов и затрат', '1 бриг. / мес.', '1 бриг. / год', `Флот (${m.N}) / мес.`, `Флот (${m.N}) / год`, `Флот (${m.N}) / за ${yearWord(m.T)}`, 'Доля к выр. с НДС, %'],
+          ...buildPnlRowsData(m).map((r) => [
+            r.label,
+            round2(r.m1),
+            round2(r.y1),
+            round2(r.mN),
+            round2(r.yN),
+            round2(r.pN),
+            round2(r.pct)
+          ])
+        ];
+
+        // Лист 3: Cash Flow по годам
+        const sheet3 = [
+          [`ПОГОДОВОЙ ГРАФИК ДЕНЕЖНЫХ ПОТОКОВ ФЛОТА (${m.N} БРИГ., МЛН РУБ.)`],
+          ['Период', 'Ставка с НДС (руб./ч)', 'Выручка с НДС', 'Выручка без НДС', 'Полевой OPEX', 'БПО, аморт. и налоги', 'Годовой ЧДП', 'Накопленный ЧДП'],
+          ['Год 0 (CAPEX)', '', 0, 0, 0, 0, round2(-m.capexN), round2(-m.capexN)],
+          ...m.yearlyRows.map((yr) => [
+            `Год ${yr.year}${yr.isSubYear1 ? ' (субподряд)' : ''}`,
+            Math.round(yr.rateVatY),
+            round2(yr.yrRevVatN),
+            round2(yr.yrRevNetN),
+            round2(-yr.yrFieldOpexN),
+            round2(-yr.yrAdminTaxN),
+            round2(yr.yrNcfN),
+            round2(yr.cumNcfN)
+          ]),
+          [`Итого за ${yearWord(m.T)}`, '', round2(m.periodRevVatN), round2(m.periodRevNetN), round2(-m.periodFieldOpexN), round2(-m.periodAdminTaxN), round2(m.periodNcfN), round2(m.periodNetEffectN)]
+        ];
+
+        // Лист 4: Спецификация CAPEX (13 позиций)
+        const sheet4 = [
+          ['ТЕХНОЛОГИЧЕСКАЯ СПЕЦИФИКАЦИЯ И БЮДЖЕТ CAPEX (МЛН РУБ.)'],
+          ['№', 'Наименование оборудования и техники', 'Кол-во на 1 бриг.', 'Ед. изм.', 'CAPEX на 1 бриг. (млн руб.)', `CAPEX на флот ${m.N} бриг. (млн руб.)`],
+          [1, 'Мобильный подъемный станок АПР-60/80 (г/п 60–80 т)', 1, 'ед.', round2(m.capexRig1), round2(m.capexRig1 * m.N)],
+          ...state.equipItems.map((it) => [it.id, it.name, it.qty, it.unit, round2(it.costMln), round2(it.costMln * m.N)]),
+          ['ИТОГО', 'Полный инвестиционный бюджет CAPEX', '', '', round2(m.capex1), round2(m.capexN)]
+        ];
+
+        // Лист 5: Матрица масштаба 1–15+ бригад
+        const sheet5 = [
+          [`МАТРИЦА МАСШТАБИРОВАНИЯ ФЛОТА КРС НА ГОРИЗОНТЕ ${yearWord(m.T).toUpperCase()} (МЛН РУБ.)`],
+          ['Количество бригад', 'Вахтовый штат (чел.)', 'Совокупный CAPEX', 'Годовая выручка с НДС', 'Годовой ЧДП', `Совокупный ЧДП (${yearWord(m.T)})`, `Чистый эффект сверх CAPEX (${yearWord(m.T)})`],
+          ...m.scaleMatrix.map((r) => [
+            r.brigades,
+            r.workers,
+            round2(r.capex),
+            round2(r.yrRevVat),
+            round2(r.yrNcf),
+            round2(r.periodNcf),
+            round2(r.periodNetEffect)
+          ])
+        ];
+
+        return [
+          { name: 'Паспорт и KPI', rows: sheet1, cols: [48, 20, 22, 24] },
+          { name: 'P&L 1 vs N бригад', rows: sheet2, cols: [50, 16, 16, 18, 18, 22, 16] },
+          { name: 'Cash Flow по годам', rows: sheet3, cols: [24, 20, 18, 18, 18, 20, 18, 20] },
+          { name: 'Спецификация CAPEX', rows: sheet4, cols: [8, 58, 18, 12, 24, 26] },
+          { name: 'Матрица масштаба 1-15 бриг.', rows: sheet5, cols: [20, 20, 20, 22, 18, 24, 28] }
+        ];
+      }
+
+      // Резервный генератор XML SpreadsheetML (.xls), если внешний CDN SheetJS недоступен
+      function exportXmlSpreadsheetFallback(sheets, baseFilename) {
+        const esc = (s) =>
+          String(s ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+
+        let xml = `<?xml version="1.0" encoding="UTF-8"?><?mso-application progid="Excel.Sheet"?>
+          <Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+            xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">`;
+
+        sheets.forEach((sh) => {
+          xml += `<Worksheet ss:Name="${esc(sh.name.slice(0, 31))}"><Table>`;
+          sh.rows.forEach((row) => {
+            xml += '<Row>';
+            row.forEach((cell) => {
+              const isNum = typeof cell === 'number' && Number.isFinite(cell);
+              xml += `<Cell><Data ss:Type="${isNum ? 'Number' : 'String'}">${esc(cell)}</Data></Cell>`;
+            });
+            xml += '</Row>';
+          });
+          xml += '</Table></Worksheet>';
+        });
+        xml += '</Workbook>';
+
+        const blob = new Blob([xml], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+        triggerBlobDownload(blob, `${baseFilename}.xls`);
+      }
+
+      function triggerBlobDownload(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }
+
+      function exportToExcel() {
+        const m = latestModel;
+        if (!m) return;
+        const sheets = buildWorkbookSheetsData(m);
+        const baseFilename = `Touch_Oil_KRS_Calc_${m.N}_brigades_${m.T}y`;
+
+        if (typeof XLSX !== 'undefined' && XLSX.utils) {
+          const wb = XLSX.utils.book_new();
+          sheets.forEach((sh) => {
+            const ws = XLSX.utils.aoa_to_sheet(sh.rows);
+            ws['!cols'] = sh.cols.map((wch) => ({ wch }));
+            XLSX.utils.book_append_sheet(wb, ws, sh.name.slice(0, 31));
+          });
+          XLSX.writeFile(wb, `${baseFilename}.xlsx`);
+          showToast(`Файл ${baseFilename}.xlsx (5 листов) успешно выгружен`, 'emerald');
+        } else {
+          exportXmlSpreadsheetFallback(sheets, baseFilename);
+          showToast(`Выгружен табличный файл ${baseFilename}.xls`, 'emerald');
+        }
+      }
+
+      function exportToCsv() {
+        const m = latestModel;
+        if (!m) return;
+        const sheets = buildWorkbookSheetsData(m);
+        const lines = [];
+
+        const csvCell = (val) => {
+          if (val === null || val === undefined) return '';
+          if (typeof val === 'number' && Number.isFinite(val)) {
+            return String(val).replace('.', ',');
+          }
+          const str = String(val).replace(/"/g, '""');
+          return /[;"\n]/.test(str) ? `"${str}"` : str;
+        };
+
+        sheets.forEach((sh) => {
+          lines.push(`=== ${sh.name.toUpperCase()} ===`);
+          sh.rows.forEach((r) => {
+            lines.push(r.map(csvCell).join(';'));
+          });
+          lines.push('');
+        });
+
+        const csvContent = '\uFEFF' + lines.join('\r\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const filename = `Touch_Oil_KRS_Calc_${m.N}_brigades_${m.T}y.csv`;
+        triggerBlobDownload(blob, filename);
+        showToast(`CSV-отчет ${filename} скачан`, 'navy');
+      }
+
+      /* =========================================================================
+       * 10. СВЯЗКА ПОЛЗУНКОВ RANGE + NUMBER И ОБРАБОТЧИКИ СОБЫТИЙ
+       * ========================================================================= */
+      function bindRangeAndNumber(rangeId, numId, stateKey, parser = parseFloat) {
+        const rng = document.getElementById(rangeId);
+        const num = document.getElementById(numId);
+        if (!rng || !num) return;
+
+        syncRangeProgress(rng);
+
+        rng.addEventListener('input', () => {
+          const val = parser(rng.value);
+          state[stateKey] = val;
+          num.value = rng.value;
+          syncRangeProgress(rng);
+          recalculateAndRender();
+        });
+
+        num.addEventListener('input', () => {
+          const raw = parser(num.value);
+          if (Number.isNaN(raw)) return;
+          const min = parser(num.min);
+          const max = parser(num.max);
+          const clamped = Math.max(min, Math.min(max, raw));
+          state[stateKey] = clamped;
+          rng.value = clamped;
+          syncRangeProgress(rng);
+          recalculateAndRender();
+        });
+
+        num.addEventListener('blur', () => {
+          num.value = state[stateKey];
+        });
+      }
+
+      function syncInputsFromState() {
+        document.getElementById('scenario-title-input').value = state.scenarioTitle;
+
+        const pairs = [
+          ['rng-brigades', 'num-brigades', state.brigades],
+          ['rng-sub-disc', 'num-sub-disc', state.subDiscountPct],
+          ['rng-pay-delay', 'num-pay-delay', state.paymentDelayMonths],
+          ['rng-rate-vat', 'num-rate-vat', state.rateVat],
+          ['rng-hours-day', 'num-hours-day', state.hoursDay],
+          ['rng-kuv', 'num-kuv', state.kuv],
+          ['rng-capex-rig', 'num-capex-rig', state.capexRig],
+          ['rng-workers', 'num-workers', state.workers],
+          ['rng-salary', 'num-salary', state.salaryK],
+          ['rng-opex-st', 'num-opex-st', state.opexSt.toFixed(2)],
+          ['rng-opex-gsm', 'num-opex-gsm', state.opexGsm.toFixed(2)],
+          ['rng-opex-other', 'num-opex-other', state.opexOther.toFixed(2)],
+          ['rng-admin-tax', 'num-admin-tax', state.adminTax.toFixed(2)]
+        ];
+
+        pairs.forEach(([rId, nId, val]) => {
+          const r = document.getElementById(rId);
+          const n = document.getElementById(nId);
+          if (r) {
+            r.value = val;
+            syncRangeProgress(r);
+          }
+          if (n) n.value = val;
+        });
+
+        // Обновление режима Go-to-Market
+        document.querySelectorAll('[data-gtm-mode]').forEach((btn) => {
+          const active = btn.dataset.gtmMode === state.gtmMode;
+          btn.className = `gtm-btn py-2 px-2.5 rounded-lg border text-xs font-semibold text-center transition ${
+            active ? 'border-navy bg-navy text-white' : 'border-slate-200 bg-white text-slate-700 hover:border-navy'
+          }`;
+        });
+        document
+          .getElementById('subcontract-discount-box')
+          .classList.toggle('hidden', state.gtmMode !== 'subcontract');
+
+        renderCapexSidebarItems();
+      }
+
+      function recalculateAndRender() {
+        latestModel = computeModel(state);
+        updateAllReadouts(latestModel);
+        renderChart(latestModel);
+        // Если открыт отчет инвестора, синхронно обновляем его
+        if (!document.getElementById('print-report-overlay').classList.contains('hidden')) {
+          populateInvestorReport();
+        }
+      }
+
+      function initEventListeners() {
+        // Название сценария
+        document.getElementById('scenario-title-input').addEventListener('input', (e) => {
+          state.scenarioTitle = e.target.value;
+        });
+
+        // Привязка всех пар ползунок + числовой ввод
+        bindRangeAndNumber('rng-brigades', 'num-brigades', 'brigades', (v) => parseInt(v, 10));
+        bindRangeAndNumber('rng-sub-disc', 'num-sub-disc', 'subDiscountPct', parseFloat);
+        bindRangeAndNumber('rng-pay-delay', 'num-pay-delay', 'paymentDelayMonths', parseFloat);
+        bindRangeAndNumber('rng-rate-vat', 'num-rate-vat', 'rateVat', (v) => parseInt(v, 10));
+        bindRangeAndNumber('rng-hours-day', 'num-hours-day', 'hoursDay', parseFloat);
+        bindRangeAndNumber('rng-kuv', 'num-kuv', 'kuv', parseFloat);
+        bindRangeAndNumber('rng-capex-rig', 'num-capex-rig', 'capexRig', parseFloat);
+        bindRangeAndNumber('rng-workers', 'num-workers', 'workers', (v) => parseInt(v, 10));
+        bindRangeAndNumber('rng-salary', 'num-salary', 'salaryK', parseFloat);
+        bindRangeAndNumber('rng-opex-st', 'num-opex-st', 'opexSt', parseFloat);
+        bindRangeAndNumber('rng-opex-gsm', 'num-opex-gsm', 'opexGsm', parseFloat);
+        bindRangeAndNumber('rng-opex-other', 'num-opex-other', 'opexOther', parseFloat);
+        bindRangeAndNumber('rng-admin-tax', 'num-admin-tax', 'adminTax', parseFloat);
+
+        // Вкладки левой панели параметров
+        document.querySelectorAll('[data-param-tab]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.activeParamTab = btn.dataset.paramTab;
+            document.querySelectorAll('[data-param-tab]').forEach((b) => {
+              const active = b.dataset.paramTab === state.activeParamTab;
+              b.className = `param-tab-btn rounded-lg py-2 px-1 text-[11px] sm:text-xs font-semibold transition flex flex-col items-center gap-0.5 ${
+                active ? 'bg-white text-navy shadow-sm' : 'text-slate-600 hover:text-navy'
+              }`;
+            });
+            ['scale', 'tariff', 'capex', 'opex'].forEach((k) => {
+              document
+                .getElementById(`param-panel-${k}`)
+                .classList.toggle('hidden', k !== state.activeParamTab);
+            });
+          });
+        });
+
+        // Быстрые чипы количества бригад
+        document.querySelectorAll('[data-quick-brigades]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.brigades = parseInt(btn.dataset.quickBrigades, 10);
+            syncInputsFromState();
+            recalculateAndRender();
+          });
+        });
+
+        // Быстрые кнопки горизонта планирования (1, 2, 3, 5, 7 лет)
+        document.querySelectorAll('[data-horizon-btn]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.horizonYears = parseInt(btn.dataset.horizonBtn, 10);
+            recalculateAndRender();
+          });
+        });
+
+        // Ценовые пресеты ставок
+        document.querySelectorAll('[data-scenario-preset]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const p = btn.dataset.scenarioPreset;
+            if (p === 'conservative') state.rateVat = 12200;
+            else if (p === 'base') state.rateVat = 12500;
+            else if (p === 'optimistic') state.rateVat = 13000;
+            syncInputsFromState();
+            recalculateAndRender();
+          });
+        });
+
+        // Стратегия Go-to-Market
+        document.querySelectorAll('[data-gtm-mode]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.gtmMode = btn.dataset.gtmMode;
+            syncInputsFromState();
+            recalculateAndRender();
+          });
+        });
+
+        // Ставка НДС
+        document.querySelectorAll('[data-vat-btn]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.vatPct = parseInt(btn.dataset.vatBtn, 10);
+            recalculateAndRender();
+          });
+        });
+
+        // Пресеты стоимости станка АПР-60/80
+        document.querySelectorAll('[data-rig-preset]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.capexRig = parseFloat(btn.dataset.rigPreset);
+            syncInputsFromState();
+            recalculateAndRender();
+          });
+        });
+
+        // Кнопки «Пример сметы» (+8.50 млн ₽) и «Очистить» (0.00 млн ₽) для позиций 2–13
+        document.getElementById('btn-fill-sample-capex').addEventListener('click', () => {
+          state.equipItems.forEach((it) => {
+            it.costMln = it.sampleMln;
+          });
+          renderCapexSidebarItems();
+          recalculateAndRender();
+          showToast('Подставлен ориентир сметы доукомплектования (+8,50 млн ₽/бриг.)', 'amber');
+        });
+
+        document.getElementById('btn-clear-extra-capex').addEventListener('click', () => {
+          state.equipItems.forEach((it) => {
+            it.costMln = 0.0;
+          });
+          renderCapexSidebarItems();
+          recalculateAndRender();
+          showToast('Дополнительная смета позиций 2–13 обнулена', 'navy');
+        });
+
+        // Вкладки графиков
+        document.querySelectorAll('[data-chart-tab]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.activeChartTab = btn.dataset.chartTab;
+            document.querySelectorAll('[data-chart-tab]').forEach((b) => {
+              const active = b.dataset.chartTab === state.activeChartTab;
+              b.className = `chart-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                active ? 'bg-navy text-white shadow-sm' : 'text-slate-600 hover:text-navy'
+              }`;
+            });
+            renderChart(latestModel);
+          });
+        });
+
+        // Переключатель масштаба на вкладке помесячной структуры
+        document.querySelectorAll('[data-monthly-scope]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.monthlyScope = btn.dataset.monthlyScope;
+            document.querySelectorAll('[data-monthly-scope]').forEach((b) => {
+              const active = b.dataset.monthlyScope === state.monthlyScope;
+              b.className = `monthly-scope-btn px-2.5 py-1 text-xs font-semibold rounded-md transition ${
+                active ? 'bg-white text-navy shadow-sm' : 'text-slate-600'
+              }`;
+            });
+            renderChart(latestModel);
+          });
+        });
+
+        // Вкладки аналитических таблиц
+        document.querySelectorAll('[data-table-tab]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.activeTableTab = btn.dataset.tableTab;
+            document.querySelectorAll('[data-table-tab]').forEach((b) => {
+              const active = b.dataset.tableTab === state.activeTableTab;
+              b.className = `table-tab-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition ${
+                active ? 'bg-navy text-white' : 'text-slate-600 hover:text-navy bg-white border border-slate-200'
+              }`;
+            });
+            ['pnl', 'cf', 'capex', 'scale'].forEach((k) => {
+              document.getElementById(`table-view-${k}`).classList.toggle('hidden', k !== state.activeTableTab);
+            });
+          });
+        });
+
+        // Предпросмотр и печать отчета инвестора
+        const overlay = document.getElementById('print-report-overlay');
+        document.getElementById('btn-open-report').addEventListener('click', () => {
+          populateInvestorReport();
+          overlay.classList.remove('hidden');
+          document.body.classList.add('overflow-hidden');
+        });
+
+        document.getElementById('btn-close-report').addEventListener('click', () => {
+          overlay.classList.add('hidden');
+          document.body.classList.remove('overflow-hidden');
+        });
+
+        overlay.addEventListener('click', (e) => {
+          if (e.target === overlay) {
+            overlay.classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+          }
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && !overlay.classList.contains('hidden')) {
+            overlay.classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+          }
+        });
+
+        document.getElementById('btn-trigger-print').addEventListener('click', () => {
+          populateInvestorReport();
+          window.print();
+        });
+
+        // Подготовка печатного отчета даже при прямом нажатии Ctrl+P / Cmd+P
+        window.addEventListener('beforeprint', () => {
+          populateInvestorReport();
+        });
+
+        // Экспорт в Excel и CSV
+        document.getElementById('btn-export-xlsx').addEventListener('click', exportToExcel);
+        document.getElementById('btn-report-xlsx').addEventListener('click', exportToExcel);
+        document.getElementById('btn-export-csv').addEventListener('click', exportToCsv);
+
+        // Сброс к базовым настройкам
+        document.getElementById('btn-reset-defaults').addEventListener('click', () => {
+          const keepParamTab = state.activeParamTab;
+          const keepChartTab = state.activeChartTab;
+          const keepTableTab = state.activeTableTab;
+          state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+          state.activeParamTab = keepParamTab;
+          state.activeChartTab = keepChartTab;
+          state.activeTableTab = keepTableTab;
+          syncInputsFromState();
+          recalculateAndRender();
+          showToast('Все параметры возвращены к базовому сценарию', 'navy');
+        });
+      }
+
+      /* =========================================================================
+       * 11. ИНИЦИАЛИЗАЦИЯ ПРИЛОЖЕНИЯ ПРИ ЗАГРУЗКЕ
+       * ========================================================================= */
+      window.addEventListener('DOMContentLoaded', () => {
+        renderCapexSidebarItems();
+        syncInputsFromState();
+        initEventListeners();
+        recalculateAndRender();
+      });
+    })();
+  </script>
+</body>
+</html>
